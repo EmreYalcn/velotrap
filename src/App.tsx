@@ -474,7 +474,7 @@ export function App() {
                     onClick={toggleSidebar}
                     title={isEn ? 'Open Sidebar' : 'Sol Menüyü Aç'}
                   >
-                    <PanelLeftOpen size={16} />
+                    <PanelLeftOpen size={14} />
                   </button>
                 )}
 

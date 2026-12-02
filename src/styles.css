@@ -4331,12 +4331,16 @@ html,
   color: #0f172a;
 }
 
+.liquid-window.sidebar-collapsed .liquid-universal-bar-row {
+  margin-top: 22px;
+}
+
 .liquid-sidebar-reopen-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   border-radius: 9999px;
   background: linear-gradient(
@@ -4349,7 +4353,7 @@ html,
   color: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(22px) saturate(180%);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
-  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
   cursor: pointer;
   -webkit-app-region: no-drag;
   transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
