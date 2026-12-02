@@ -376,6 +376,10 @@
     return;
   }
 
+  // Claim single-instance ownership in DOM so any older reloaded extension script shuts itself down
+  const VELOTRAP_INSTANCE_ID = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  document.documentElement.dataset.velotrapInstanceId = VELOTRAP_INSTANCE_ID;
+
   // Clean up any stale host left from a previous extension reload
   document.querySelectorAll('#idm-pro-extension-host').forEach((oldHost) => {
     try {
@@ -386,6 +390,22 @@
   // Create Shadow DOM host for complete CSS isolation
   const host = document.createElement('div');
   host.id = 'idm-pro-extension-host';
+  host.dataset.velotrapInstance = VELOTRAP_INSTANCE_ID;
+
+  function isStaleInstance() {
+    if (typeof chrome !== 'undefined' && (!chrome.runtime || !chrome.runtime.id)) {
+      return true;
+    }
+    return document.documentElement.dataset.velotrapInstanceId !== VELOTRAP_INSTANCE_ID;
+  }
+
+  function cleanupIfStale() {
+    if (!isStaleInstance()) return false;
+    try {
+      host.remove();
+    } catch {}
+    return true;
+  }
   Object.assign(host.style, {
     position: 'fixed',
     top: '0px',
@@ -1865,6 +1885,7 @@
   }
 
   function updateWidgetPosition() {
+    if (cleanupIfStale()) return;
     if (isDismissedForPage) {
       hideWidgetImmediate();
       return;
@@ -1910,6 +1931,7 @@
   }
 
   function showWidgetForVideo(videoEl) {
+    if (cleanupIfStale()) return;
     if (isDismissedForPage) return;
     if (hideTimeout) {
       clearTimeout(hideTimeout);
@@ -2194,6 +2216,7 @@
   document.addEventListener(
     'mousemove',
     (e) => {
+      if (cleanupIfStale()) return;
       if (isDismissedForPage || isHoveringWidget || isDropdownOpen || isDragging) return;
 
       // Keep widget visible if hovering near or directly over it
@@ -2230,7 +2253,19 @@
   window.addEventListener('resize', updateWidgetPosition, { passive: true });
 
   const observer = new MutationObserver(() => {
+    if (cleanupIfStale()) {
+      observer.disconnect();
+      return;
+    }
     if (isDismissedForPage) return;
+    // Remove any duplicate foreign host if somehow present
+    document.querySelectorAll('#idm-pro-extension-host').forEach((el) => {
+      if (el !== host) {
+        try {
+          el.remove();
+        } catch {}
+      }
+    });
     if (!document.documentElement.contains(host)) {
       document.documentElement.appendChild(host);
     }
