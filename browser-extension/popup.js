@@ -17,6 +17,15 @@ let tabStreams = [];
 let popupMode = 'video'; // 'video' | 'audio'
 let currentLang = 'tr';
 
+function escapeHtml(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 const I18N = {
   tr: {
     brandTitle: 'Velotrap Video & MP3 İndirici',
@@ -407,12 +416,12 @@ function renderSniffedStreams(streams) {
     row.className = 'fmt-row';
     const isHls = s.ext === 'm3u8' || s.url.includes('.m3u8');
     row.innerHTML = `
-      <span class="badge">${(s.ext || 'mp4').toUpperCase()}</span>
+      <span class="badge">${escapeHtml((s.ext || 'mp4').toUpperCase())}</span>
       <div class="fmt-mid">
-        <strong>${isHls ? t('hlsStreamPrefix') + (idx + 1) : t('directMediaPrefix') + (idx + 1)}</strong>
-        <span>${s.url.slice(0, 48)}...</span>
+        <strong>${escapeHtml(isHls ? t('hlsStreamPrefix') + (idx + 1) : t('directMediaPrefix') + (idx + 1))}</strong>
+        <span>${escapeHtml(String(s.url || '').slice(0, 48))}...</span>
       </div>
-      <span class="fmt-right">${s.sizeBytes > 0 ? formatBytes(s.sizeBytes) : t('download')}</span>
+      <span class="fmt-right">${escapeHtml(s.sizeBytes > 0 ? formatBytes(s.sizeBytes) : t('download'))}</span>
     `;
     row.addEventListener('click', () => {
       const safeTitle = (currentTab?.title || 'video').replace(/[<>:"/\\|?*]/g, '_').slice(0, 70);
@@ -457,13 +466,13 @@ function renderLoadedFormats() {
     row.className = `fmt-row ${isBest ? 'best' : ''}`;
     row.innerHTML = `
       <span class="badge ${isAudio ? 'audio' : isBest ? 'best' : ''}">
-        ${isBest ? t('autoBadge') : (fmt.ext || 'mp4').toUpperCase()}
+        ${escapeHtml(isBest ? t('autoBadge') : (fmt.ext || 'mp4').toUpperCase())}
       </span>
       <div class="fmt-mid">
-        <strong>${fmt.resolution}</strong>
-        <span>${fmt.note || ''}</span>
+        <strong>${escapeHtml(fmt.resolution)}</strong>
+        <span>${escapeHtml(fmt.note || '')}</span>
       </div>
-      <span class="fmt-right">${formatBytes(fmt.filesize)}</span>
+      <span class="fmt-right">${escapeHtml(formatBytes(fmt.filesize))}</span>
     `;
     row.addEventListener('click', () => {
       const ext = fmt.ext || (isAudio ? 'mp3' : 'mp4');

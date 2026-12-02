@@ -1,24 +1,23 @@
 <div align="center">
 
-  <img src="docs/assets/banner.jpg" alt="Velotrap Banner" width="100%" style="border-radius: 12px; margin-bottom: 20px;" />
+  <img src="docs/assets/logo.png" alt="Velotrap Liquid Glass Logo" width="112" height="112" />
 
-  # ⚡ Velotrap
+  # Velotrap
 
-  **Next-Generation Multi-Threaded Download Accelerator & Universal Media Grabber**
+  **Apple Liquid Glass Multi-Threaded Download Accelerator & Universal 4K Media Grabber**
 
-  [![Release](https://img.shields.io/badge/release-v3.1.11-blue.svg?style=for-the-badge)](https://github.com/velotrap/velotrap/releases)
+  [![Release](https://img.shields.io/badge/release-v3.1.53-94c73d.svg?style=for-the-badge)](https://github.com/EmreYalcn/velotrap/releases)
   [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
-  [![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey.svg?style=for-the-badge)](https://github.com/velotrap/velotrap)
+  [![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey.svg?style=for-the-badge)](https://github.com/EmreYalcn/velotrap)
   [![Electron](https://img.shields.io/badge/Electron-33.2.0-47848F?style=for-the-badge&logo=electron)](https://www.electronjs.org/)
   [![React](https://img.shields.io/badge/React-18.3.1-61DAFB?style=for-the-badge&logo=react)](https://react.dev/)
   [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
 
   <p align="center">
+    <a href="#about">About</a> •
     <a href="#key-features">Key Features</a> •
-    <a href="#quick-start">Quick Start</a> •
-    <a href="#browser-extension-setup">Browser Extension</a> •
     <a href="#screenshots">Screenshots</a> •
-    <a href="#architecture">Architecture</a> •
+    <a href="#browser-extension-setup">Browser Extension</a> •
     <a href="#building-from-source">Build from Source</a> •
     <a href="README.tr.md">Türkçe Dokümantasyon 🇹🇷</a>
   </p>
@@ -27,11 +26,11 @@
 
 ---
 
-## 🚀 Overview
+## 🚀 About
 
-**Velotrap** is a modern, high-performance, open-source download manager engineered to replace legacy proprietary download accelerators like Internet Download Manager (IDM).
+**Velotrap** is a modern, open-source, **Apple Liquid Glass** download manager and universal 4K media grabber for macOS, built with **Electron**, **TypeScript**, and **React**.
 
-Built with **Electron**, **TypeScript**, and **React**, Velotrap splits downloads into up to **16 simultaneous parallel connections**, maximizing your network bandwidth. With its seamless **Chrome Companion Extension (Manifest V3)**, Velotrap automatically detects video streams (`.m3u8`, `.mp4`, `.webm`, `.ts`) on any webpage and provides an instant 1-click download widget and studio-grade 320kbps MP3 audio converter.
+It accelerates downloads with up to **32 parallel connections**, supports **4K/2160p**, **Clip Range Trimming**, **YouTube, Vimeo, TikTok, X, Instagram, Dailymotion, and HLS (`.m3u8`)** streams, and pairs with a **Manifest V3 Chrome Extension** featuring a compact Liquid Glass video hover pill that auto-launches the desktop app on click. Hardened with Electron `sandbox: true`, strict extension-only local API origin checks, shell-free subprocess execution, and strict TLS verification.
 
 ---
 
@@ -59,20 +58,16 @@ Built with **Electron**, **TypeScript**, and **React**, Velotrap splits download
 
 <br/><br/>
 
-### 🧩 Chrome Extension Popup & Webpage Video Overlay
+### 🧩 Chrome Extension Popup & Compact Liquid Glass Video Overlay
 <table width="100%">
   <tr>
-    <td width="33%" align="center">
-      <b>Chrome Extension (English)</b><br/><br/>
-      <img src="docs/assets/screenshot-ext-en.png" alt="Extension EN" style="border-radius: 8px;" />
+    <td width="40%" align="center">
+      <b>Liquid Glass Extension Popup</b><br/><br/>
+      <img src="docs/assets/screenshot-ext-tr.png" alt="Velotrap Extension Popup" style="border-radius: 12px;" />
     </td>
-    <td width="33%" align="center">
-      <b>Chrome Extension (Turkish)</b><br/><br/>
-      <img src="docs/assets/screenshot-ext-tr.png" alt="Extension TR" style="border-radius: 8px;" />
-    </td>
-    <td width="33%" align="center">
-      <b>Video Hover Download Pill</b><br/><br/>
-      <img src="docs/assets/screenshot-overlay.png" alt="Video Overlay" style="border-radius: 8px;" />
+    <td width="60%" align="center">
+      <b>Compact Liquid Glass Video Hover Pill & Quality Menu</b><br/><br/>
+      <img src="docs/assets/screenshot-overlay.png" alt="Velotrap Video Overlay" style="border-radius: 12px;" />
     </td>
   </tr>
 </table>

@@ -246,16 +246,50 @@ function saveSettingsToDisk(stateDir: string, settings: EngineSettings): void {
 }
 
 const analysisCache = new Map<string, { timestamp: number; data: any }>();
+const MAX_HTTP_BODY_BYTES = 1024 * 1024; // 1 MB limit to prevent memory DoS
+
+function isAllowedCompanionOrigin(origin: string | undefined): boolean {
+  if (!origin) return true; // Local Electron / CLI without browser Origin header
+  if (/^chrome-extension:\/\/[a-p]{32}$/i.test(origin)) return true;
+  if (/^moz-extension:\/\/[a-f0-9-]+$/i.test(origin)) return true;
+  if (/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(origin)) return true;
+  if (origin === 'file://') return true;
+  return false;
+}
+
+function readLimitedBody(req: http.IncomingMessage, maxBytes = MAX_HTTP_BODY_BYTES): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let body = '';
+    let size = 0;
+    req.on('data', (chunk: Buffer | string) => {
+      size += Buffer.byteLength(chunk);
+      if (size > maxBytes) {
+        reject(new Error('Payload too large'));
+        req.destroy();
+        return;
+      }
+      body += chunk.toString();
+    });
+    req.on('end', () => resolve(body));
+    req.on('error', reject);
+  });
+}
 
 function startCompanionHttpBridge(): void {
   companionServer = http.createServer(async (req, res) => {
-    res.setHeader('Access-Control-Allow-Origin', '*');
+    const origin = typeof req.headers.origin === 'string' ? req.headers.origin : undefined;
+    if (!isAllowedCompanionOrigin(origin)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'Forbidden origin' }));
+      return;
+    }
+
+    if (origin) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+    }
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader(
-      'Access-Control-Allow-Headers',
-      'Content-Type, Access-Control-Request-Private-Network'
-    );
-    res.setHeader('Access-Control-Allow-Private-Network', 'true');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
     if (req.method === 'OPTIONS') {
       res.writeHead(204);
@@ -283,9 +317,8 @@ function startCompanionHttpBridge(): void {
     }
 
     if (req.method === 'POST' && url === '/api/extension-heartbeat') {
-      let body = '';
-      req.on('data', (c) => (body += c));
-      req.on('end', () => {
+      try {
+        const body = await readLimitedBody(req, 64 * 1024);
         try {
           const parsed = JSON.parse(body);
           const wasInstalled = lastExtensionHeartbeat > 0 && Date.now() - lastExtensionHeartbeat < 35000;
@@ -312,7 +345,10 @@ function startCompanionHttpBridge(): void {
             settings: downloadEngine.getSettings(),
           })
         );
-      });
+      } catch {
+        res.writeHead(413, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: 'Payload too large' }));
+      }
       return;
     }
 
@@ -325,13 +361,30 @@ function startCompanionHttpBridge(): void {
 
     if (req.method === 'POST' && (url === '/api/add' || url === '/api/analyze')) {
       let body = '';
-      req.on('data', (chunk) => (body += chunk));
+      let bodyBytes = 0;
+      let aborted = false;
+      req.on('data', (chunk: Buffer | string) => {
+        if (aborted) return;
+        bodyBytes += Buffer.byteLength(chunk);
+        if (bodyBytes > MAX_HTTP_BODY_BYTES) {
+          aborted = true;
+          res.writeHead(413, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'Payload too large' }));
+          req.destroy();
+          return;
+        }
+        body += chunk.toString();
+      });
       req.on('end', async () => {
+        if (aborted) return;
         try {
           const payload = JSON.parse(body || '{}');
 
           if (url === '/api/analyze') {
             const targetUrl = String(payload.url || '').trim();
+            if (targetUrl && !/^https?:\/\//i.test(targetUrl)) {
+              throw new Error('Only http:// and https:// URLs are allowed');
+            }
             const videoSrc = String(payload.videoSrc || '').trim();
             const EXCLUDE_STREAM_REGEX = /(?:sf16-website-login|tiktok_web_login_static|playback1\.mp4|\.json(?:\?|$)|static\/(?:js|css)\/)/i;
             const sniffedStreams: Array<{
@@ -540,10 +593,15 @@ function startCompanionHttpBridge(): void {
             }
           }
 
+          if (!targetUrl || !/^https?:\/\//i.test(String(targetUrl).trim())) {
+            throw new Error('Only http:// and https:// URLs are allowed');
+          }
+
           const item = await downloadEngine.addDownload({
             url: targetUrl,
             fileName: payload.fileName,
-            saveDir: payload.saveDir,
+            // Always enforce the user's configured download directory (ignore untrusted saveDir from HTTP API)
+            saveDir: downloadEngine.getSettings().downloadDir,
             connectionsCount:
               payload.connectionsCount ||
               downloadEngine.getSettings().maxConnectionsPerDownload ||
@@ -653,6 +711,7 @@ function createWindow(): void {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
       contextIsolation: true,
+      sandbox: true,
     },
   });
 

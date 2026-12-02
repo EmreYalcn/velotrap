@@ -1,24 +1,23 @@
 <div align="center">
 
-  <img src="docs/assets/banner.jpg" alt="Velotrap Banner" width="100%" style="border-radius: 12px; margin-bottom: 20px;" />
+  <img src="docs/assets/logo.png" alt="Velotrap Liquid Glass Logo" width="112" height="112" />
 
-  # ⚡ Velotrap
+  # Velotrap
 
-  **Yeni Nesil Çok Kanallı İndirme Hızlandırıcısı & Evrensel Medya Yakalayıcı**
+  **Apple Liquid Glass Tasarımlı Çok Kanallı İndirme Hızlandırıcı & Evrensel 4K Medya Yakalayıcı**
 
-  [![Sürüm](https://img.shields.io/badge/sürüm-v3.1.11-blue.svg?style=for-the-badge)](https://github.com/velotrap/velotrap/releases)
+  [![Sürüm](https://img.shields.io/badge/sürüm-v3.1.53-94c73d.svg?style=for-the-badge)](https://github.com/EmreYalcn/velotrap/releases)
   [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
-  [![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey.svg?style=for-the-badge)](https://github.com/velotrap/velotrap)
+  [![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey.svg?style=for-the-badge)](https://github.com/EmreYalcn/velotrap)
   [![Electron](https://img.shields.io/badge/Electron-33.2.0-47848F?style=for-the-badge&logo=electron)](https://www.electronjs.org/)
   [![React](https://img.shields.io/badge/React-18.3.1-61DAFB?style=for-the-badge&logo=react)](https://react.dev/)
   [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
 
   <p align="center">
+    <a href="#hakkında">Hakkında</a> •
     <a href="#temel-özellikler">Temel Özellikler</a> •
-    <a href="#hızlı-başlangıç">Hızlı Başlangıç</a> •
-    <a href="#chrome-eklenti-kurulumu">Chrome Eklentisi</a> •
     <a href="#ekran-görüntüleri">Ekran Görüntüleri</a> •
-    <a href="#mimari">Mimari</a> •
+    <a href="#chrome-eklenti-kurulumu">Chrome Eklentisi</a> •
     <a href="#kaynak-koddan-derleme">Kaynak Koddan Derleme</a> •
     <a href="README.md">English Documentation 🇬🇧</a>
   </p>
@@ -27,11 +26,11 @@
 
 ---
 
-## 🚀 Genel Bakış
+## 🚀 Hakkında
 
-**Velotrap**, Internet Download Manager (IDM) gibi eski nesil ve tescilli indirme programlarının yerine modern, yüksek performanslı ve açık kaynaklı bir alternatif olarak geliştirilmiştir.
+**Velotrap**, **Apple Liquid Glass** tasarım diliyle geliştirilmiş, modern, açık kaynaklı ve yüksek performanslı bir masaüstü indirme yöneticisi ve evrensel 4K medya yakalayıcıdır.
 
-**Electron**, **TypeScript** ve **React** mimarisiyle inşa edilen Velotrap, dosya indirmelerini **16 eşzamanlı paralel kanala** bölerek internet bant genişliğinizi sonuna kadar kullanır. Kusursuz entegre çalışan **Chrome Eklentisi (Manifest V3)** sayesinde, girdiğiniz tüm web sitelerindeki video akışlarını (`.m3u8`, `.mp4`, `.webm`, `.ts`) otomatik olarak algılar; video üzerinde tek tıkla indirme ve stüdyo kalitesinde 320kbps MP3 ses dönüştürme menüsü sunar.
+**Electron**, **TypeScript** ve **React** ile inşa edilen Velotrap; **32x paralel bağlantı**, **4K/2160p kalite**, **Bölüm Kırpma (Clip Range)**, **YouTube, Vimeo, TikTok, X, Instagram, Dailymotion ve HLS (`.m3u8`)** desteği sunar. **Manifest V3 Chrome Eklentisi** ile videoların üzerinde çıkan kompakt Liquid Glass çubuk üzerinden tek tıkla masaüstü uygulamasını otomatik başlatarak indirmeyi başlatır. Electron `sandbox: true`, sıkı origin korumalı yerel API, shell enjeksiyonuna kapalı alt süreç yönetimi ve tam TLS sertifika doğrulaması ile güçlendirilmiştir.
 
 ---
 
@@ -59,20 +58,16 @@
 
 <br/><br/>
 
-### 🧩 Chrome Eklentisi & Video Üstü İndirme Menüsü
+### 🧩 Liquid Glass Chrome Eklentisi & Video Üstü Çubuğu
 <table width="100%">
   <tr>
-    <td width="33%" align="center">
-      <b>Chrome Eklentisi (Türkçe)</b><br/><br/>
-      <img src="docs/assets/screenshot-ext-tr.png" alt="Eklenti TR" style="border-radius: 8px;" />
+    <td width="40%" align="center">
+      <b>Liquid Glass Eklenti Penceresi</b><br/><br/>
+      <img src="docs/assets/screenshot-ext-tr.png" alt="Eklenti Penceresi" style="border-radius: 12px;" />
     </td>
-    <td width="33%" align="center">
-      <b>Chrome Eklentisi (İngilizce)</b><br/><br/>
-      <img src="docs/assets/screenshot-ext-en.png" alt="Eklenti EN" style="border-radius: 8px;" />
-    </td>
-    <td width="33%" align="center">
-      <b>Video Üstü İndirme Çubuğu</b><br/><br/>
-      <img src="docs/assets/screenshot-overlay.png" alt="Video Üstü Menü" style="border-radius: 8px;" />
+    <td width="60%" align="center">
+      <b>Kompakt Video Üstü Çubuğu & Kalite Menüsü</b><br/><br/>
+      <img src="docs/assets/screenshot-overlay.png" alt="Video Üstü Menü" style="border-radius: 12px;" />
     </td>
   </tr>
 </table>

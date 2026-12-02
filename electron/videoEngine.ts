@@ -411,7 +411,6 @@ export class VideoEngine {
         '--dump-single-json',
         '--no-playlist',
         '--no-warnings',
-        '--no-check-certificates',
         '--geo-bypass',
       ];
       if (useImpersonate) {
@@ -755,7 +754,6 @@ export class VideoEngine {
             Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
             ...customHeaders,
           },
-          rejectUnauthorized: false,
           timeout: 12000,
         },
         (res) => {

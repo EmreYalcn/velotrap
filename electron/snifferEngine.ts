@@ -153,6 +153,7 @@ export class SnifferEngine extends EventEmitter {
         partition: 'persist:idm-sniffer',
         nodeIntegration: false,
         contextIsolation: true,
+        sandbox: true,
       },
     });
 

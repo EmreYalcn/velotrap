@@ -2059,15 +2059,23 @@
       const extLabel = (fmt.ext || 'mp4').toUpperCase();
       const sizeLabel = formatBytes(fmt.filesize);
 
+      const escapeHtml = (val) =>
+        String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+
       btn.innerHTML = `
         <span class="fmt-badge ${isAudio ? 'audio' : isBest ? 'best' : ''}">
-          ${isBest ? t('autoBadge') : extLabel}
+          ${escapeHtml(isBest ? t('autoBadge') : extLabel)}
         </span>
         <div class="fmt-info">
-          <span class="fmt-res">${fmt.resolution}</span>
-          <span class="fmt-note">${fmt.note || ''}</span>
+          <span class="fmt-res">${escapeHtml(fmt.resolution)}</span>
+          <span class="fmt-note">${escapeHtml(fmt.note || '')}</span>
         </div>
-        <span class="fmt-size">${sizeLabel}</span>
+        <span class="fmt-size">${escapeHtml(sizeLabel)}</span>
       `;
 
       bindAction(btn, () => {

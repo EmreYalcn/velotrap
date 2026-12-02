@@ -5,7 +5,7 @@ import * as http from 'http';
 import * as https from 'https';
 import { URL } from 'url';
 import { EventEmitter } from 'events';
-import { spawn, execSync, ChildProcess } from 'child_process';
+import { spawn, execFileSync, ChildProcess } from 'child_process';
 import {
   ClipRange,
   DownloadCategory,
@@ -30,7 +30,6 @@ const globalHttpsAgent = new https.Agent({
   keepAliveMsecs: 60000,
   maxSockets: 128,
   maxFreeSockets: 64,
-  rejectUnauthorized: false,
 });
 
 export function detectCategory(fileName: string, mimeType = ''): Exclude<DownloadCategory, 'all'> {
@@ -346,7 +345,6 @@ export class DownloadEngine extends EventEmitter {
           headers: requestHeaders,
           agent: client === https ? globalHttpsAgent : globalHttpAgent,
           timeout: 8000,
-          rejectUnauthorized: false,
         },
         (res) => {
           const status = res.statusCode || 0;
@@ -823,8 +821,19 @@ export class DownloadEngine extends EventEmitter {
       const ffprobeBin = this.resolveFfprobeBinary();
       if (ffprobeBin && fs.existsSync(ffprobeBin)) {
         try {
-          const hasAudio = execSync(
-            `"${ffprobeBin}" -v error -select_streams a:0 -show_entries stream=codec_name -of default=noprint_wrappers=1:nokey=1 "${downloadedTempFile}"`,
+          const hasAudio = execFileSync(
+            ffprobeBin,
+            [
+              '-v',
+              'error',
+              '-select_streams',
+              'a:0',
+              '-show_entries',
+              'stream=codec_name',
+              '-of',
+              'default=noprint_wrappers=1:nokey=1',
+              downloadedTempFile,
+            ],
             { encoding: 'utf-8', timeout: 5000 }
           ).trim();
 
@@ -846,11 +855,27 @@ export class DownloadEngine extends EventEmitter {
                 if (item.pageUrl && !headers['Referer']) headers['Referer'] = item.pageUrl;
                 const headerLines = Object.entries(headers)
                   .filter(([, v]) => Boolean(v))
-                  .map(([k, v]) => `${k}: ${v}\r\n`)
+                  .map(([k, v]) => `${k}: ${String(v).replace(/[\r\n]/g, '')}\r\n`)
                   .join('');
 
-                execSync(
-                  `"${ffmpegBin}" -y -i "${downloadedTempFile}" -headers "${headerLines.replace(/"/g, '\\"')}" -i "${companionAudio}" -c:v copy -c:a aac -movflags +faststart "${mergedAudioFile}"`,
+                execFileSync(
+                  ffmpegBin,
+                  [
+                    '-y',
+                    '-i',
+                    downloadedTempFile,
+                    '-headers',
+                    headerLines,
+                    '-i',
+                    companionAudio,
+                    '-c:v',
+                    'copy',
+                    '-c:a',
+                    'aac',
+                    '-movflags',
+                    '+faststart',
+                    mergedAudioFile,
+                  ],
                   { stdio: 'ignore', timeout: 35000 }
                 );
 
@@ -954,7 +979,6 @@ export class DownloadEngine extends EventEmitter {
       const args: string[] = [
         '--newline',
         '--no-playlist',
-        '--no-check-certificates',
         '--geo-bypass',
         '--concurrent-fragments',
         String(numConns),
@@ -1381,8 +1405,19 @@ export class DownloadEngine extends EventEmitter {
 
     if (ffprobeBin && fs.existsSync(ffprobeBin)) {
       try {
-        const probeOut = execSync(
-          `"${ffprobeBin}" -v error -select_streams v:0 -show_entries stream=codec_name -of default=noprint_wrappers=1:nokey=1 "${sourceFile}"`,
+        const probeOut = execFileSync(
+          ffprobeBin,
+          [
+            '-v',
+            'error',
+            '-select_streams',
+            'v:0',
+            '-show_entries',
+            'stream=codec_name',
+            '-of',
+            'default=noprint_wrappers=1:nokey=1',
+            sourceFile,
+          ],
           { encoding: 'utf-8', timeout: 8000 }
         ).trim().toLowerCase();
 
@@ -1759,7 +1794,6 @@ export class DownloadEngine extends EventEmitter {
           method: 'GET',
           headers,
           agent: client === https ? globalHttpsAgent : globalHttpAgent,
-          rejectUnauthorized: false,
         },
         (res) => {
           const status = res.statusCode || 0;
@@ -2176,7 +2210,6 @@ export class DownloadEngine extends EventEmitter {
             Accept: '*/*',
             ...customHeaders,
           },
-          rejectUnauthorized: false,
           timeout: 8000,
         },
         (res) => {
