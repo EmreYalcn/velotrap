@@ -4331,6 +4331,23 @@ html,
   color: #0f172a;
 }
 
+.liquid-main-stage,
+.liquid-bento-grid,
+.liquid-universal-bar-row,
+.liquid-card-header {
+  -webkit-app-region: drag;
+}
+
+.liquid-main-stage button,
+.liquid-main-stage input,
+.liquid-main-stage select,
+.liquid-main-stage a,
+.liquid-strip-card,
+.liquid-files-scroll,
+.liquid-search-box {
+  -webkit-app-region: no-drag;
+}
+
 .liquid-window.sidebar-collapsed .liquid-universal-bar-row {
   margin-top: 22px;
 }
