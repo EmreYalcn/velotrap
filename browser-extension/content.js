@@ -5,6 +5,7 @@
   let activeVideo = null;
   let isHoveringWidget = false;
   let isDropdownOpen = false;
+  let isDismissedForPage = false;
   let selectedConnections = 16;
   let activeMode = 'video'; // 'video' | 'audio'
   let currentAnalysis = null;
@@ -136,7 +137,7 @@
 
   const I18N_CONTENT = {
     tr: {
-      downloadVideo: 'Videoyu İndir',
+      downloadVideo: 'İndir',
       triggerTitle: 'Kalite Seçerek Video veya MP3 İndir',
       quickMp3Title: 'Tek Tıkla 320kbps MP3 Olarak İndir',
       videoReady: 'Video Hazır',
@@ -145,7 +146,7 @@
       statusUpdated: '✓ Boyutlar Güncellendi',
       tabVideo: '🎬 Video Kaliteleri',
       tabAudio: '🎵 MP3 / Ses İndir',
-      collapseWidget: 'Kutuyu Küçült / Gizle',
+      collapseWidget: 'Bu sayfada kapat (F5 ile tekrar açılır)',
       expandWidget: 'Velotrap İndiriciyi Aç',
       dragHandle: 'Taşımak için basılı tutup sürükleyin (Sıfırlamak için çift tıklayın)',
       closeMenu: 'Menüyü Kapat',
@@ -192,7 +193,7 @@
       clipEndNowBtn: '🏁 Şu An',
     },
     en: {
-      downloadVideo: 'Download Video',
+      downloadVideo: 'Download',
       triggerTitle: 'Download Video or MP3 with Quality Selection',
       quickMp3Title: '1-Click 320kbps MP3 Download',
       videoReady: 'Video Ready',
@@ -201,7 +202,7 @@
       statusUpdated: '✓ Sizes Updated',
       tabVideo: '🎬 Video Qualities',
       tabAudio: '🎵 Download MP3 / Audio',
-      collapseWidget: 'Minimize / Collapse Box',
+      collapseWidget: 'Close on this page (refresh to restore)',
       expandWidget: 'Expand Velotrap Downloader',
       dragHandle: 'Click and drag to move (Double-click to reset)',
       closeMenu: 'Close Menu',
@@ -440,9 +441,9 @@
     .idm-bar {
       display: inline-flex;
       align-items: center;
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.96));
-      border: 1px solid rgba(99, 102, 241, 0.6);
-      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.94));
+      border: 1px solid rgba(99, 102, 241, 0.55);
+      border-radius: 6px;
       overflow: hidden;
       backdrop-filter: blur(10px);
     }
@@ -451,9 +452,9 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 0 7px;
-      height: 31px;
-      color: rgba(255, 255, 255, 0.4);
+      padding: 0 5px;
+      height: 24px;
+      color: rgba(255, 255, 255, 0.45);
       cursor: grab;
       user-select: none;
       background: rgba(255, 255, 255, 0.04);
@@ -475,13 +476,13 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 25px;
-      height: 31px;
+      width: 22px;
+      height: 24px;
       background: rgba(255, 255, 255, 0.04);
-      color: rgba(255, 255, 255, 0.5);
+      color: rgba(255, 255, 255, 0.55);
       border: none;
       border-left: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 13px;
+      font-size: 11px;
       cursor: pointer;
       transition: color 0.15s, background 0.15s;
     }
@@ -600,12 +601,13 @@
     .idm-main-btn {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 7px 12px;
+      gap: 4px;
+      padding: 0 7px;
+      height: 24px;
       background: linear-gradient(135deg, #2563eb 0%, #6d28d9 100%);
       color: #ffffff;
       border: none;
-      font-size: 12.5px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       letter-spacing: 0.1px;
@@ -619,13 +621,14 @@
     .idm-quick-mp3-btn {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 7px 10px;
+      gap: 3px;
+      padding: 0 7px;
+      height: 24px;
       background: linear-gradient(135deg, #db2777 0%, #9333ea 100%);
       color: #ffffff;
       border: none;
       border-left: 1px solid rgba(255, 255, 255, 0.22);
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
       transition: filter 0.12s;
@@ -639,17 +642,17 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 18px;
-      height: 18px;
+      width: 14px;
+      height: 14px;
       background: rgba(255, 255, 255, 0.2);
-      border-radius: 4px;
-      font-size: 11px;
+      border-radius: 3px;
+      font-size: 9px;
     }
 
     .idm-caret {
-      font-size: 10px;
+      font-size: 9px;
       opacity: 0.9;
-      margin-left: 2px;
+      margin-left: 1px;
       transition: transform 0.15s;
     }
 
@@ -989,10 +992,10 @@
   const widget = document.createElement('div');
   widget.className = 'idm-widget';
   widget.innerHTML = `
-    <!-- Full Download Bar -->
+    <!-- Compact Download Bar -->
     <div class="idm-bar" id="idm-bar">
       <div class="idm-drag-handle" id="idm-drag-handle" title="${t('dragHandle')}">
-        <svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor">
+        <svg width="6" height="10" viewBox="0 0 8 12" fill="currentColor">
           <circle cx="2" cy="2" r="1.3"/>
           <circle cx="6" cy="2" r="1.3"/>
           <circle cx="2" cy="6" r="1.3"/>
@@ -1003,7 +1006,7 @@
       </div>
       <button class="idm-main-btn" id="idm-trigger-btn" title="${t('triggerTitle')}">
         <span class="idm-logo-badge">⚡</span>
-        <span id="idm-btn-label">Videoyu İndir</span>
+        <span id="idm-btn-label">${t('downloadVideo')}</span>
         <span class="idm-caret">▾</span>
       </button>
       <button class="idm-quick-mp3-btn" id="idm-quick-mp3" title="${t('quickMp3Title')}">
@@ -1389,11 +1392,18 @@
   });
 
   bindAction(collapseBtn, () => {
-    isCollapsed = true;
+    isDismissedForPage = true;
+    isCollapsed = false;
     isDropdownOpen = false;
-    widget.classList.remove('open');
-    widget.classList.add('collapsed');
-    requestAnimationFrame(updateWidgetPosition);
+    isHoveringWidget = false;
+    if (hideTimeout) {
+      clearTimeout(hideTimeout);
+      hideTimeout = null;
+    }
+    hideWidgetImmediate();
+    try {
+      host.style.display = 'none';
+    } catch {}
   });
 
   // Mini pill (collapsed state) drag & click-to-expand handling
@@ -1830,6 +1840,10 @@
   }
 
   function updateWidgetPosition() {
+    if (isDismissedForPage) {
+      hideWidgetImmediate();
+      return;
+    }
     if (!activeVideo || !document.contains(activeVideo)) {
       hideWidgetImmediate();
       return;
@@ -1848,8 +1862,8 @@
       return;
     }
 
-    const wWidth = widget.offsetWidth || 220;
-    const wHeight = widget.offsetHeight || 36;
+    const wWidth = widget.offsetWidth || 140;
+    const wHeight = widget.offsetHeight || 26;
 
     let top, left;
     if (customOffsetX !== null && customOffsetY !== null) {
@@ -1871,6 +1885,7 @@
   }
 
   function showWidgetForVideo(videoEl) {
+    if (isDismissedForPage) return;
     if (hideTimeout) {
       clearTimeout(hideTimeout);
       hideTimeout = null;
@@ -2154,7 +2169,7 @@
   document.addEventListener(
     'mousemove',
     (e) => {
-      if (isHoveringWidget || isDropdownOpen || isDragging) return;
+      if (isDismissedForPage || isHoveringWidget || isDropdownOpen || isDragging) return;
 
       // Keep widget visible if hovering near or directly over it
       if (isCursorNearWidget(e.clientX, e.clientY, 30)) {
@@ -2190,7 +2205,10 @@
   window.addEventListener('resize', updateWidgetPosition, { passive: true });
 
   const observer = new MutationObserver(() => {
-    attachHostToDocument();
+    if (isDismissedForPage) return;
+    if (!document.documentElement.contains(host)) {
+      document.documentElement.appendChild(host);
+    }
     getMediaTargets().forEach(bindVideoElement);
   });
   observer.observe(document.documentElement, { childList: true, subtree: true });

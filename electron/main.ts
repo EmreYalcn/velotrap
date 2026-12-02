@@ -24,6 +24,102 @@ function showMainWindow(): void {
   }
 }
 
+function bringAppToFront(): void {
+  try {
+    showMainWindow();
+    app.focus({ steal: true });
+    if (process.platform === 'darwin') {
+      spawn('/usr/bin/osascript', [
+        '-e',
+        'tell application "System Events" to set frontmost of first process whose name contains "Velotrap" or name contains "Electron" to true',
+      ]);
+    }
+  } catch (focusErr) {
+    console.error('[Velotrap] Error focusing window:', focusErr);
+  }
+}
+
+const NATIVE_HOST_NAME = 'com.velotrap.launcher';
+const registeredExtensionIds = new Set<string>(['ggahehmalglmoljjcldbiinojnkiapeh']);
+
+function ensureNativeMessagingHostRegistered(extensionId?: string): void {
+  if (process.platform !== 'darwin') return;
+  try {
+    const cleanId =
+      extensionId && /^[a-p]{32}$/i.test(extensionId.trim()) ? extensionId.trim().toLowerCase() : '';
+    if (cleanId) {
+      registeredExtensionIds.add(cleanId);
+    }
+
+    const supportDir = path.join(os.homedir(), 'Library', 'Application Support', 'Velotrap');
+    fs.mkdirSync(supportDir, { recursive: true });
+    const hostScriptPath = path.join(supportDir, 'velotrap-native-host.sh');
+
+    const appBundlePath = fs.existsSync('/Applications/Velotrap.app')
+      ? '/Applications/Velotrap.app'
+      : process.execPath.replace(/\/Contents\/MacOS\/.*$/, '');
+
+    const scriptContent = [
+      '#!/bin/sh',
+      `open -a "${appBundlePath}" >/dev/null 2>&1 &`,
+      'printf \'\\013\\000\\000\\000{"ok":true}\'',
+      '',
+    ].join('\n');
+
+    if (!fs.existsSync(hostScriptPath) || fs.readFileSync(hostScriptPath, 'utf8') !== scriptContent) {
+      fs.writeFileSync(hostScriptPath, scriptContent, { mode: 0o755 });
+    }
+    try {
+      fs.chmodSync(hostScriptPath, 0o755);
+    } catch {}
+
+    const browserRoots = [
+      path.join(os.homedir(), 'Library', 'Application Support', 'Google', 'Chrome'),
+      path.join(os.homedir(), 'Library', 'Application Support', 'Chromium'),
+      path.join(os.homedir(), 'Library', 'Application Support', 'BraveSoftware', 'Brave-Browser'),
+      path.join(os.homedir(), 'Library', 'Application Support', 'Microsoft Edge'),
+      path.join(os.homedir(), 'Library', 'Application Support', 'Arc', 'User Data'),
+    ];
+
+    for (const root of browserRoots) {
+      if (!fs.existsSync(root)) continue;
+      const nmhDir = path.join(root, 'NativeMessagingHosts');
+      fs.mkdirSync(nmhDir, { recursive: true });
+      const manifestPath = path.join(nmhDir, `${NATIVE_HOST_NAME}.json`);
+
+      const origins = new Set<string>(
+        Array.from(registeredExtensionIds).map((id) => `chrome-extension://${id}/`)
+      );
+      try {
+        if (fs.existsSync(manifestPath)) {
+          const existing = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+          if (Array.isArray(existing.allowed_origins)) {
+            for (const o of existing.allowed_origins) {
+              if (typeof o === 'string' && o.startsWith('chrome-extension://')) {
+                origins.add(o);
+              }
+            }
+          }
+        }
+      } catch {}
+
+      const manifestObj = {
+        name: NATIVE_HOST_NAME,
+        description: 'Velotrap Desktop Auto-Launcher',
+        path: hostScriptPath,
+        type: 'stdio',
+        allowed_origins: Array.from(origins),
+      };
+      const serialized = JSON.stringify(manifestObj, null, 2) + '\n';
+      if (!fs.existsSync(manifestPath) || fs.readFileSync(manifestPath, 'utf8') !== serialized) {
+        fs.writeFileSync(manifestPath, serialized, 'utf8');
+      }
+    }
+  } catch (err) {
+    console.warn('[Velotrap] Failed to register native messaging host:', err);
+  }
+}
+
 const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
   app.quit();
@@ -199,6 +295,9 @@ function startCompanionHttpBridge(): void {
             extensionId: parsed.extensionId,
             name: parsed.name,
           };
+          if (parsed.extensionId && !registeredExtensionIds.has(String(parsed.extensionId).toLowerCase())) {
+            ensureNativeMessagingHostRegistered(String(parsed.extensionId));
+          }
           if (!wasInstalled && mainWindow && !mainWindow.isDestroyed()) {
             mainWindow.webContents.send('idm:extension-status', checkExtensionStatus());
           }
@@ -218,19 +317,7 @@ function startCompanionHttpBridge(): void {
     }
 
     if (req.method === 'POST' && url === '/api/focus') {
-      try {
-        showMainWindow();
-        app.focus({ steal: true });
-        // Force bring Electron to the foreground on macOS
-        if (process.platform === 'darwin') {
-          spawn('/usr/bin/osascript', [
-            '-e',
-            'tell application "System Events" to set frontmost of first process whose name contains "Electron" or name contains "Velotrap" to true',
-          ]);
-        }
-      } catch (focusErr) {
-        console.error('[Velotrap] Error focusing window:', focusErr);
-      }
+      bringAppToFront();
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: true }));
       return;
@@ -473,9 +560,8 @@ function startCompanionHttpBridge(): void {
             clipRange: payload.clipRange,
           });
 
-          if (payload.focusWindow && mainWindow && !mainWindow.isDestroyed()) {
-            mainWindow.show();
-            mainWindow.focus();
+          if (payload.focusWindow) {
+            bringAppToFront();
           }
 
           res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -608,6 +694,7 @@ function createWindow(): void {
 }
 
 app.whenReady().then(() => {
+  ensureNativeMessagingHostRegistered();
   if (process.platform === 'darwin' && app.dock) {
     const iconPath = path.join(__dirname, '../public/logo.png');
     if (fs.existsSync(iconPath)) {

@@ -1,4 +1,53 @@
 const IDM_API_BASE = 'http://127.0.0.1:46890';
+const NATIVE_HOST_NAME = 'com.velotrap.launcher';
+
+async function isVelotrapOnline() {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 900);
+    const resp = await fetch(`${IDM_API_BASE}/api/status`, { signal: controller.signal });
+    clearTimeout(timer);
+    return resp.ok;
+  } catch {
+    return false;
+  }
+}
+
+function launchVelotrapViaNativeHost() {
+  return new Promise((resolve) => {
+    try {
+      if (!chrome.runtime || typeof chrome.runtime.sendNativeMessage !== 'function') {
+        resolve(false);
+        return;
+      }
+      chrome.runtime.sendNativeMessage(NATIVE_HOST_NAME, { action: 'launch' }, (res) => {
+        if (chrome.runtime.lastError) {
+          resolve(false);
+          return;
+        }
+        resolve(Boolean(res && res.ok));
+      });
+    } catch {
+      resolve(false);
+    }
+  });
+}
+
+async function ensureVelotrapAppRunning(maxWaitMs = 12000) {
+  if (await isVelotrapOnline()) return true;
+
+  const launched = await launchVelotrapViaNativeHost();
+  if (!launched) return false;
+
+  const deadline = Date.now() + maxWaitMs;
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 300));
+    if (await isVelotrapOnline()) {
+      return true;
+    }
+  }
+  return false;
+}
 
 function syncLanguage(lang) {
   if (!lang) return;
@@ -279,10 +328,24 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === 'FOCUS_IDM_APP') {
-    fetch(`${IDM_API_BASE}/api/focus`, { method: 'POST' })
-      .then((r) => r.json())
-      .then((data) => sendResponse(data))
-      .catch((err) => sendResponse({ ok: false, error: err.message }));
+    (async () => {
+      try {
+        const resp = await fetch(`${IDM_API_BASE}/api/focus`, { method: 'POST' });
+        const data = await resp.json();
+        sendResponse(data);
+      } catch {
+        const ready = await ensureVelotrapAppRunning();
+        if (ready) {
+          try {
+            const resp2 = await fetch(`${IDM_API_BASE}/api/focus`, { method: 'POST' });
+            const data2 = await resp2.json();
+            sendResponse(data2);
+            return;
+          } catch {}
+        }
+        sendResponse({ ok: false, error: 'Velotrap masaüstü uygulamasına ulaşılamadı.' });
+      }
+    })();
     return true;
   }
 
@@ -366,28 +429,49 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           new Set([...clientFallbackUrls, ...tabStreamUrls].filter(Boolean))
         );
 
-        const resp = await fetch(`${IDM_API_BASE}/api/add`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            url: targetUrl,
-            fileName: message.fileName,
-            connectionsCount: message.connectionsCount || 16,
-            sourceType: message.sourceType || 'yt-dlp',
-            videoFormatId: message.videoFormatId,
-            videoResolution: message.videoResolution,
-            totalBytes: message.totalBytes,
-            pageUrl,
-            fallbackStreamUrls,
-            headers,
-            focusWindow: Boolean(message.focusWindow),
-            autoStart: true,
-            clipRange: message.clipRange,
-          }),
+        const addBody = JSON.stringify({
+          url: targetUrl,
+          fileName: message.fileName,
+          connectionsCount: message.connectionsCount || 16,
+          sourceType: message.sourceType || 'yt-dlp',
+          videoFormatId: message.videoFormatId,
+          videoResolution: message.videoResolution,
+          totalBytes: message.totalBytes,
+          pageUrl,
+          fallbackStreamUrls,
+          headers,
+          focusWindow: message.focusWindow !== false,
+          autoStart: true,
+          clipRange: message.clipRange,
         });
 
-        const data = await resp.json();
-        sendResponse(data);
+        const sendAddRequest = async () => {
+          const resp = await fetch(`${IDM_API_BASE}/api/add`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: addBody,
+          });
+          return await resp.json();
+        };
+
+        try {
+          const data = await sendAddRequest();
+          sendResponse(data);
+        } catch {
+          // Desktop app is likely closed — auto-launch it via Native Messaging Host and start download!
+          const ready = await ensureVelotrapAppRunning(12000);
+          if (ready) {
+            try {
+              const data = await sendAddRequest();
+              sendResponse(data);
+              return;
+            } catch {}
+          }
+          sendResponse({
+            ok: false,
+            error: 'Velotrap masaüstü uygulamasına ulaşılamadı.',
+          });
+        }
       } catch (err) {
         sendResponse({
           ok: false,

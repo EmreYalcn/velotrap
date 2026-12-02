@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Velotrap — Video & Medya İndirici",
   "short_name": "Velotrap",
-  "version": "3.1.48",
+  "version": "3.1.49",
   "description": "Tüm web sitelerindeki videoları anında yakalar, videonun üzerinde 'Videoyu İndir' (Kalite Seçimi + MP3 Dönüştürücü) menüsünü gösterir.",
   "permissions": [
     "tabs",
@@ -10,7 +10,8 @@
     "webRequest",
     "cookies",
     "storage",
-    "activeTab"
+    "activeTab",
+    "nativeMessaging"
   ],
   "host_permissions": [
     "<all_urls>",
