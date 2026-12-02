@@ -4002,3 +4002,275 @@ html,
   align-items: center;
   gap: 10px;
 }
+
+/* ============================================================================
+   NUVEM APPLE LIQUID GLASS DESIGN SYSTEM (Unified Dark & Light)
+   ============================================================================ */
+
+.liquid-glass-theme {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif !important;
+}
+
+/* Luminous Ambient Canvas + Soft Radial Orbs */
+.liquid-glass-theme.theme-pitch-dark .nuvem-ambient-canvas {
+  background: #0a0f12 !important;
+}
+
+.liquid-glass-theme.theme-liquid-light .nuvem-ambient-canvas {
+  background: #e9eff2 !important;
+}
+
+.nuvem-ambient-canvas {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  transform: translateZ(0);
+}
+
+.nuvem-orb {
+  position: absolute;
+  border-radius: 9999px;
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.35) 38%, transparent 72%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.35) 38%, transparent 72%);
+  opacity: 0.52;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.theme-liquid-light .nuvem-orb {
+  opacity: 0.68;
+}
+
+.nuvem-orb-1 {
+  width: 560px;
+  height: 560px;
+  top: -160px;
+  left: -120px;
+  background: rgba(148, 199, 61, 0.36);
+}
+
+.nuvem-orb-2 {
+  width: 520px;
+  height: 520px;
+  top: 24px;
+  right: -120px;
+  background: rgba(56, 189, 248, 0.34);
+}
+
+.nuvem-orb-3 {
+  width: 600px;
+  height: 600px;
+  bottom: -200px;
+  left: 28%;
+  background: rgba(52, 211, 153, 0.26);
+}
+
+/* Main Workspace Window */
+.liquid-window {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+}
+
+/* Apple Liquid Glass Surfaces — Dark Mode */
+.theme-pitch-dark .liquid-sidebar,
+.theme-pitch-dark .liquid-card,
+.theme-pitch-dark .liquid-strip-card,
+.theme-pitch-dark .liquid-bottom-bar,
+.theme-pitch-dark .modal-card,
+.theme-pitch-dark .modal-box,
+.theme-pitch-dark .modal-dialog {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(18, 24, 30, 0.46) 55%,
+    rgba(12, 18, 24, 0.58) 100%
+  ) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-top-color: rgba(255, 255, 255, 0.38) !important;
+  box-shadow:
+    0 16px 38px -12px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04) !important;
+  border-radius: 18px !important;
+}
+
+/* Apple Liquid Glass Surfaces — Light Mode */
+.theme-liquid-light .liquid-sidebar,
+.theme-liquid-light .liquid-card,
+.theme-liquid-light .liquid-strip-card,
+.theme-liquid-light .liquid-bottom-bar,
+.theme-liquid-light .modal-card,
+.theme-liquid-light .modal-box,
+.theme-liquid-light .modal-dialog {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.54) 100%
+  ) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.68) !important;
+  border-top-color: rgba(255, 255, 255, 0.96) !important;
+  box-shadow:
+    0 16px 36px -12px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  border-radius: 18px !important;
+}
+
+.liquid-bottom-bar {
+  border-radius: 9999px !important;
+  margin: 0 12px 10px 12px !important;
+}
+
+/* Liquid Active Navigation Pills */
+.theme-pitch-dark .liquid-nav-item {
+  border-radius: 12px !important;
+  color: rgba(248, 250, 252, 0.72) !important;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.theme-pitch-dark .liquid-nav-item:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  color: #ffffff !important;
+}
+
+.theme-pitch-dark .liquid-nav-item.active {
+  background: rgba(255, 255, 255, 0.20) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24), inset 0 1px 1px rgba(255, 255, 255, 0.48) !important;
+}
+
+.theme-liquid-light .liquid-nav-item {
+  border-radius: 12px !important;
+}
+
+.theme-liquid-light .liquid-nav-item.active {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.10), inset 0 1px 1px rgba(255, 255, 255, 1) !important;
+}
+
+/* Calm Glass Inputs & Search Bars */
+.theme-pitch-dark .strip-input-bar,
+.theme-pitch-dark .liquid-search-box {
+  background: rgba(0, 0, 0, 0.26) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 9999px !important;
+  transition: border-color 0.2s ease, background 0.2s ease !important;
+}
+
+.theme-pitch-dark .strip-input-bar:focus-within,
+.theme-pitch-dark .liquid-search-box:focus-within {
+  border-color: rgba(255, 255, 255, 0.36) !important;
+  background: rgba(0, 0, 0, 0.36) !important;
+}
+
+.theme-liquid-light .strip-input-bar,
+.theme-liquid-light .liquid-search-box {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  border-radius: 9999px !important;
+}
+
+/* Minimal Liquid Glass Primary & Action Buttons */
+.theme-pitch-dark .liquid-btn-primary,
+.theme-pitch-dark .liquid-btn-emerald,
+.theme-pitch-dark .liquid-btn-ext-install {
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid rgba(255, 255, 255, 0.26) !important;
+  border-top-color: rgba(255, 255, 255, 0.5) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+  transition: background 0.2s ease, transform 0.2s ease !important;
+}
+
+.theme-pitch-dark .liquid-btn-primary:hover,
+.theme-pitch-dark .liquid-btn-emerald:hover,
+.theme-pitch-dark .liquid-btn-ext-install:hover {
+  background: rgba(148, 199, 61, 0.28) !important;
+  border-color: rgba(148, 199, 61, 0.55) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+.theme-liquid-light .liquid-btn-primary,
+.theme-liquid-light .liquid-btn-emerald,
+.theme-liquid-light .liquid-btn-ext-install {
+  border-radius: 9999px !important;
+  background: rgba(15, 23, 42, 0.88) !important;
+  border: 1px solid rgba(15, 23, 42, 0.2) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16) !important;
+}
+
+.theme-liquid-light .liquid-btn-primary:hover,
+.theme-liquid-light .liquid-btn-emerald:hover,
+.theme-liquid-light .liquid-btn-ext-install:hover {
+  background: #0f172a !important;
+  transform: translateY(-1px);
+}
+
+.liquid-btn-glass-queue,
+.liquid-btn-grab,
+.liquid-btn-clear-history,
+.liquid-glass-pill,
+.bottom-status-pill {
+  border-radius: 9999px !important;
+}
+
+/* File Rows & Sniffer Tiles */
+.theme-pitch-dark .liquid-file-row,
+.theme-pitch-dark .snif-row-tile {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 13px !important;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease !important;
+}
+
+.theme-pitch-dark .liquid-file-row:hover,
+.theme-pitch-dark .snif-row-tile:hover {
+  background: rgba(255, 255, 255, 0.10) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  transform: translateY(-1px);
+}
+
+.theme-pitch-dark .liquid-file-row.selected {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(148, 199, 61, 0.45) !important;
+}
+
+.theme-pitch-dark .strip-icon-badge {
+  background: rgba(255, 255, 255, 0.10) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #f8fafc !important;
+  border-radius: 10px !important;
+}
+
+.theme-pitch-dark .strip-tag-pill {
+  background: rgba(148, 199, 61, 0.12) !important;
+  border-color: rgba(148, 199, 61, 0.30) !important;
+  color: #bef264 !important;
+  border-radius: 9999px !important;
+}
+
+.theme-pitch-dark .strip-tag-pill.audio-pill {
+  background: rgba(56, 189, 248, 0.12) !important;
+  border-color: rgba(56, 189, 248, 0.30) !important;
+  color: #7dd3fc !important;
+}
+
+/* Modal Backdrop Frosted Glass */
+.modal-overlay,
+.modal-backdrop {
+  backdrop-filter: blur(14px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+  background: rgba(6, 10, 14, 0.56) !important;
+}

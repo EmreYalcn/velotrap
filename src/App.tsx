@@ -325,8 +325,12 @@ export function App() {
 
   return (
     <div className={`idm-app-shell liquid-glass-theme ${isDarkMode ? "theme-pitch-dark" : "theme-liquid-light"}`}>
-      {/* Dynamic Liquid Glass Shimmer Canvas */}
-      <div className="liquid-canvas-bg" />
+      {/* Dynamic Nuvem Liquid Glass Ambient Canvas */}
+      <div className="liquid-canvas-bg nuvem-ambient-canvas">
+        <div className="nuvem-orb nuvem-orb-1" />
+        <div className="nuvem-orb nuvem-orb-2" />
+        <div className="nuvem-orb nuvem-orb-3" />
+      </div>
 
       {/* Main Glass Workspace Window */}
       <div className="liquid-window">

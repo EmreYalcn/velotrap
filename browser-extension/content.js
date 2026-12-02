@@ -441,30 +441,41 @@
     .idm-bar {
       display: inline-flex;
       align-items: center;
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.94));
-      border: 1px solid rgba(99, 102, 241, 0.55);
-      border-radius: 6px;
+      height: 26px;
+      padding: 0 2px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(18, 24, 30, 0.56) 55%, rgba(10, 15, 18, 0.68) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-top-color: rgba(255, 255, 255, 0.48);
+      border-radius: 9999px;
       overflow: hidden;
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .idm-bar:hover {
+      border-color: rgba(255, 255, 255, 0.34);
+      border-top-color: rgba(255, 255, 255, 0.58);
     }
 
     .idm-drag-handle {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 0 5px;
+      padding: 0 6px 0 8px;
       height: 24px;
-      color: rgba(255, 255, 255, 0.45);
+      color: rgba(255, 255, 255, 0.42);
       cursor: grab;
       user-select: none;
-      background: rgba(255, 255, 255, 0.04);
+      background: transparent;
       border-right: 1px solid rgba(255, 255, 255, 0.12);
       transition: color 0.15s, background 0.15s;
     }
 
     .idm-drag-handle:hover {
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.15);
+      color: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.08);
     }
 
     .idm-drag-handle:active,
@@ -476,10 +487,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 22px;
+      width: 24px;
       height: 24px;
-      background: rgba(255, 255, 255, 0.04);
-      color: rgba(255, 255, 255, 0.55);
+      padding-right: 2px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.52);
       border: none;
       border-left: 1px solid rgba(255, 255, 255, 0.12);
       font-size: 11px;
@@ -488,8 +500,8 @@
     }
 
     .idm-collapse-btn:hover {
-      color: #f87171;
-      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.2);
     }
 
     .idm-mini-pill {
@@ -602,40 +614,43 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 0 7px;
+      padding: 0 9px;
       height: 24px;
-      background: linear-gradient(135deg, #2563eb 0%, #6d28d9 100%);
-      color: #ffffff;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.94);
       border: none;
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
-      letter-spacing: 0.1px;
-      transition: filter 0.12s;
+      letter-spacing: 0.15px;
+      transition: background 0.15s, color 0.15s;
     }
 
     .idm-main-btn:hover {
-      filter: brightness(1.12);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
     }
 
     .idm-quick-mp3-btn {
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      padding: 0 7px;
+      padding: 0 8px;
       height: 24px;
-      background: linear-gradient(135deg, #db2777 0%, #9333ea 100%);
-      color: #ffffff;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.78);
       border: none;
-      border-left: 1px solid rgba(255, 255, 255, 0.22);
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
       font-size: 10.5px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
-      transition: filter 0.12s;
+      letter-spacing: 0.2px;
+      transition: background 0.15s, color 0.15s;
     }
 
     .idm-quick-mp3-btn:hover {
-      filter: brightness(1.15);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
     }
 
     .idm-logo-badge {
@@ -644,14 +659,15 @@
       justify-content: center;
       width: 14px;
       height: 14px;
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
       font-size: 9px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
     .idm-caret {
       font-size: 9px;
-      opacity: 0.9;
+      opacity: 0.75;
       margin-left: 1px;
       transition: transform 0.15s;
     }
@@ -661,16 +677,20 @@
     }
 
     .idm-dropdown {
-      margin-top: 6px;
-      width: 375px;
-      max-height: 420px;
-      background: #0f172a;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      border-radius: 10px;
+      margin-top: 8px;
+      width: 356px;
+      max-height: 410px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.10) 0%, rgba(16, 22, 28, 0.74) 55%, rgba(10, 15, 18, 0.84) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-top-color: rgba(255, 255, 255, 0.44);
+      border-radius: 16px;
       overflow: hidden;
       display: none;
       flex-direction: column;
       color: #f8fafc;
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      box-shadow: 0 22px 48px -14px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
     }
 
     .idm-widget.open .idm-dropdown {
@@ -678,9 +698,9 @@
     }
 
     .idm-dd-header {
-      padding: 10px 12px;
-      background: #162033;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 11px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -696,7 +716,7 @@
     .idm-video-title {
       font-size: 12px;
       font-weight: 600;
-      color: #e2e8f0;
+      color: #f8fafc;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -705,9 +725,10 @@
 
     .idm-scan-badge {
       font-size: 10px;
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.12);
-      padding: 2px 6px;
+      color: #94c73d;
+      background: rgba(148, 199, 61, 0.14);
+      border: 1px solid rgba(148, 199, 61, 0.3);
+      padding: 2px 7px;
       border-radius: 99px;
       white-space: nowrap;
     }
@@ -715,43 +736,39 @@
     .idm-mode-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 5px;
-      background: #090e18;
-      padding: 4px;
-      border-radius: 7px;
-      border: 1px solid rgba(148, 163, 184, 0.16);
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
     }
 
     .idm-mode-tab {
-      padding: 6px 8px;
-      border-radius: 5px;
+      padding: 5px 8px;
+      border-radius: 9999px;
       border: 1px solid transparent;
       background: transparent;
-      color: #94a3b8;
-      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
-      transition: all 0.12s;
+      transition: all 0.18s ease;
     }
 
     .idm-mode-tab:hover {
-      color: #f8fafc;
+      color: #ffffff;
     }
 
-    .idm-mode-tab.active-video {
-      background: rgba(37, 99, 235, 0.28);
-      border-color: rgba(59, 130, 246, 0.55);
-      color: #60a5fa;
-    }
-
+    .idm-mode-tab.active-video,
     .idm-mode-tab.active-audio {
-      background: rgba(219, 39, 119, 0.28);
-      border-color: rgba(236, 72, 153, 0.55);
-      color: #f472b6;
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.45);
     }
 
     .idm-conn-row {
@@ -759,7 +776,7 @@
       align-items: center;
       justify-content: space-between;
       font-size: 11px;
-      color: #94a3b8;
+      color: rgba(255, 255, 255, 0.62);
     }
 
     .idm-conn-pills {
@@ -768,28 +785,30 @@
     }
 
     .conn-pill {
-      padding: 2px 7px;
-      border-radius: 4px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      background: #0b111e;
-      color: #94a3b8;
-      font-size: 10.5px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.68);
+      font-size: 10px;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
 
     .conn-pill.active {
-      background: #2563eb;
-      border-color: #3b82f6;
-      color: #fff;
+      background: rgba(255, 255, 255, 0.24);
+      border-color: rgba(255, 255, 255, 0.38);
+      color: #ffffff;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
     }
 
     .idm-clip-section {
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid rgba(139, 92, 246, 0.35);
-      border-radius: 6px;
-      padding: 6px 8px;
-      margin-top: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 6px 9px;
+      margin-top: 2px;
     }
 
     .idm-clip-header {
@@ -799,21 +818,22 @@
       cursor: pointer;
       font-size: 11px;
       font-weight: 600;
-      color: #c084fc;
+      color: rgba(255, 255, 255, 0.85);
       user-select: none;
     }
 
     .idm-clip-status {
       font-size: 9.5px;
-      background: rgba(255, 255, 255, 0.1);
-      padding: 1px 5px;
-      border-radius: 4px;
-      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.10);
+      padding: 1px 6px;
+      border-radius: 9999px;
+      color: rgba(255, 255, 255, 0.72);
     }
 
     .idm-clip-status.active {
-      background: #7c3aed;
-      color: #fff;
+      background: rgba(148, 199, 61, 0.28);
+      border: 1px solid rgba(148, 199, 61, 0.5);
+      color: #d9f99d;
     }
 
     .idm-clip-inputs {
@@ -821,7 +841,7 @@
       display: flex;
       flex-direction: column;
       gap: 5px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
       padding-top: 6px;
     }
 
@@ -830,7 +850,7 @@
       align-items: center;
       gap: 6px;
       font-size: 10.5px;
-      color: #94a3b8;
+      color: rgba(255, 255, 255, 0.68);
     }
 
     .idm-clip-row label {
@@ -841,39 +861,40 @@
     .idm-clip-field {
       flex: 1;
       min-width: 0;
-      background: #0b111e;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 7px;
       color: #fff;
-      padding: 3px 6px;
+      padding: 3px 7px;
       font-size: 11px;
       font-family: monospace;
       outline: none;
     }
 
     .idm-clip-field:focus {
-      border-color: #a855f7;
+      border-color: rgba(255, 255, 255, 0.45);
     }
 
     .idm-clip-cur-btn {
-      background: rgba(168, 85, 247, 0.2);
-      border: 1px solid rgba(168, 85, 247, 0.4);
-      color: #e9d5ff;
-      border-radius: 4px;
-      padding: 3px 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+      border-radius: 7px;
+      padding: 3px 7px;
       font-size: 10px;
       cursor: pointer;
       white-space: nowrap;
+      transition: background 0.15s;
     }
 
     .idm-clip-cur-btn:hover {
-      background: rgba(168, 85, 247, 0.4);
+      background: rgba(255, 255, 255, 0.22);
       color: #fff;
     }
 
     .idm-dd-list {
       overflow-y: auto;
-      max-height: 270px;
+      max-height: 260px;
       display: flex;
       flex-direction: column;
     }
@@ -883,54 +904,54 @@
       align-items: center;
       gap: 10px;
       padding: 9px 12px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
       background: transparent;
-      color: #f1f5f9;
+      color: #f8fafc;
       text-align: left;
       border-left: none;
       border-right: none;
       border-top: none;
       width: 100%;
       cursor: pointer;
-      transition: background 0.1s;
+      transition: background 0.15s ease;
     }
 
     .idm-format-item:hover {
-      background: rgba(59, 130, 246, 0.22);
+      background: rgba(255, 255, 255, 0.12);
     }
 
     .idm-format-item.best-row {
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.15), rgba(37, 99, 235, 0.12));
-      border-bottom: 1px solid rgba(16, 185, 129, 0.3);
+      background: rgba(148, 199, 61, 0.10);
+      border-bottom: 1px solid rgba(148, 199, 61, 0.22);
     }
 
     .idm-format-item.best-row:hover {
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.26), rgba(37, 99, 235, 0.22));
+      background: rgba(148, 199, 61, 0.18);
     }
 
     .fmt-badge {
-      padding: 3px 6px;
-      border-radius: 4px;
-      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      font-size: 9.5px;
       font-weight: 700;
       font-family: monospace;
       min-width: 38px;
       text-align: center;
-      background: rgba(99, 102, 241, 0.2);
-      color: #a5b4fc;
-      border: 1px solid rgba(99, 102, 241, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.2);
     }
 
     .fmt-badge.audio {
-      background: rgba(236, 72, 153, 0.18);
-      color: #f472b6;
-      border-color: rgba(236, 72, 153, 0.35);
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.32);
     }
 
     .fmt-badge.best {
-      background: rgba(16, 185, 129, 0.22);
-      color: #34d399;
-      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(148, 199, 61, 0.2);
+      color: #bef264;
+      border-color: rgba(148, 199, 61, 0.42);
     }
 
     .fmt-info {
@@ -942,49 +963,49 @@
     }
 
     .fmt-res {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       color: #f8fafc;
     }
 
     .fmt-note {
-      font-size: 10.5px;
-      color: #94a3b8;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.56);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .fmt-size {
-      font-size: 11px;
+      font-size: 10.5px;
       font-family: monospace;
-      color: #38bdf8;
+      color: rgba(255, 255, 255, 0.78);
       font-weight: 600;
       white-space: nowrap;
     }
 
     .idm-dd-footer {
-      padding: 7px 12px;
-      background: #0b111e;
-      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 11px;
-      color: #64748b;
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, 0.52);
     }
 
     .idm-link-btn {
       background: none;
       border: none;
-      color: #60a5fa;
-      font-size: 11px;
+      color: #94c73d;
+      font-size: 10.5px;
       font-weight: 600;
       cursor: pointer;
     }
 
     .idm-link-btn:hover {
-      text-decoration: underline;
+      color: #ffffff;
     }
   `;
   shadow.appendChild(styleEl);
@@ -1005,12 +1026,16 @@
         </svg>
       </div>
       <button class="idm-main-btn" id="idm-trigger-btn" title="${t('triggerTitle')}">
-        <span class="idm-logo-badge">⚡</span>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.92;flex-shrink:0">
+          <path d="M12 3v12"/>
+          <path d="m7 10 5 5 5-5"/>
+          <path d="M5 20h14"/>
+        </svg>
         <span id="idm-btn-label">${t('downloadVideo')}</span>
         <span class="idm-caret">▾</span>
       </button>
       <button class="idm-quick-mp3-btn" id="idm-quick-mp3" title="${t('quickMp3Title')}">
-        🎵 MP3
+        MP3
       </button>
       <button class="idm-collapse-btn" id="idm-collapse-btn" title="${t('collapseWidget')}">
         ✕
