@@ -4267,12 +4267,29 @@ html,
   color: #7dd3fc !important;
 }
 
-/* Modal Backdrop Frosted Glass */
+/* Modal Backdrop Frosted Glass & Guaranteed Clickability (Overrides macOS Drag Regions) */
 .modal-overlay,
 .modal-backdrop {
   backdrop-filter: blur(14px) saturate(150%) !important;
   -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
   background: rgba(6, 10, 14, 0.56) !important;
+  z-index: 9999 !important;
+  -webkit-app-region: no-drag !important;
+}
+
+.modal-overlay *,
+.modal-backdrop * {
+  -webkit-app-region: no-drag !important;
+}
+
+.theme-pitch-dark .modal-footer {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.theme-liquid-light .modal-footer {
+  background: rgba(255, 255, 255, 0.55) !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.08) !important;
 }
 
 /* ============================================================================
