@@ -1,10 +1,10 @@
 <div align="center">
 
-  <img src="docs/assets/logo.png" alt="Velotrap Liquid Glass Logo" width="112" height="112" />
+  <img src="docs/assets/logo.png" alt="Velotrap Logo" width="112" height="112" />
 
   # Velotrap
 
-  **Apple Liquid Glass Multi-Threaded Download Accelerator & Universal 4K Media Grabber**
+  **Multi-Threaded Download Accelerator & Universal 4K Media Grabber**
 
   [![Release](https://img.shields.io/badge/release-v3.1.53-94c73d.svg?style=for-the-badge)](https://github.com/EmreYalcn/velotrap/releases)
   [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
@@ -28,9 +28,9 @@
 
 ## 🚀 About
 
-**Velotrap** is a modern, open-source, **Apple Liquid Glass** download manager and universal 4K media grabber for macOS, built with **Electron**, **TypeScript**, and **React**.
+**Velotrap** is a modern, open-source download manager and universal 4K media grabber for macOS, built with **Electron**, **TypeScript**, and **React**.
 
-It accelerates downloads with up to **32 parallel connections**, supports **4K/2160p**, **Clip Range Trimming**, **YouTube, Vimeo, TikTok, X, Instagram, Dailymotion, and HLS (`.m3u8`)** streams, and pairs with a **Manifest V3 Chrome Extension** featuring a compact Liquid Glass video hover pill that auto-launches the desktop app on click. Hardened with Electron `sandbox: true`, strict extension-only local API origin checks, shell-free subprocess execution, and strict TLS verification.
+It accelerates downloads with up to **32 parallel connections**, supports **4K/2160p**, **Clip Range Trimming**, **YouTube, Vimeo, TikTok, X, Instagram, Dailymotion, and HLS (`.m3u8`)** streams, and pairs with a **Manifest V3 Chrome Extension** featuring a compact video hover pill that auto-launches the desktop app on click. Hardened with Electron `sandbox: true`, strict extension-only local API origin checks, shell-free subprocess execution, and strict TLS verification.
 
 ---
 
@@ -58,15 +58,15 @@ It accelerates downloads with up to **32 parallel connections**, supports **4K/2
 
 <br/><br/>
 
-### 🧩 Chrome Extension Popup & Compact Liquid Glass Video Overlay
+### 🧩 Chrome Extension Popup & Compact Video Overlay
 <table width="100%">
   <tr>
     <td width="40%" align="center">
-      <b>Liquid Glass Extension Popup</b><br/><br/>
+      <b>Extension Popup</b><br/><br/>
       <img src="docs/assets/screenshot-ext-tr.png" alt="Velotrap Extension Popup" style="border-radius: 12px;" />
     </td>
     <td width="60%" align="center">
-      <b>Compact Liquid Glass Video Hover Pill & Quality Menu</b><br/><br/>
+      <b>Compact Video Hover Pill & Quality Menu</b><br/><br/>
       <img src="docs/assets/screenshot-overlay.png" alt="Velotrap Video Overlay" style="border-radius: 12px;" />
     </td>
   </tr>

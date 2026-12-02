@@ -1,10 +1,10 @@
 <div align="center">
 
-  <img src="docs/assets/logo.png" alt="Velotrap Liquid Glass Logo" width="112" height="112" />
+  <img src="docs/assets/logo.png" alt="Velotrap Logo" width="112" height="112" />
 
   # Velotrap
 
-  **Apple Liquid Glass Tasarımlı Çok Kanallı İndirme Hızlandırıcı & Evrensel 4K Medya Yakalayıcı**
+  **Çok Kanallı İndirme Hızlandırıcı & Evrensel 4K Medya Yakalayıcı**
 
   [![Sürüm](https://img.shields.io/badge/sürüm-v3.1.53-94c73d.svg?style=for-the-badge)](https://github.com/EmreYalcn/velotrap/releases)
   [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
@@ -28,9 +28,9 @@
 
 ## 🚀 Hakkında
 
-**Velotrap**, **Apple Liquid Glass** tasarım diliyle geliştirilmiş, modern, açık kaynaklı ve yüksek performanslı bir masaüstü indirme yöneticisi ve evrensel 4K medya yakalayıcıdır.
+**Velotrap**, modern, açık kaynaklı ve yüksek performanslı bir masaüstü indirme yöneticisi ve evrensel 4K medya yakalayıcıdır.
 
-**Electron**, **TypeScript** ve **React** ile inşa edilen Velotrap; **32x paralel bağlantı**, **4K/2160p kalite**, **Bölüm Kırpma (Clip Range)**, **YouTube, Vimeo, TikTok, X, Instagram, Dailymotion ve HLS (`.m3u8`)** desteği sunar. **Manifest V3 Chrome Eklentisi** ile videoların üzerinde çıkan kompakt Liquid Glass çubuk üzerinden tek tıkla masaüstü uygulamasını otomatik başlatarak indirmeyi başlatır. Electron `sandbox: true`, sıkı origin korumalı yerel API, shell enjeksiyonuna kapalı alt süreç yönetimi ve tam TLS sertifika doğrulaması ile güçlendirilmiştir.
+**Electron**, **TypeScript** ve **React** ile inşa edilen Velotrap; **32x paralel bağlantı**, **4K/2160p kalite**, **Bölüm Kırpma (Clip Range)**, **YouTube, Vimeo, TikTok, X, Instagram, Dailymotion ve HLS (`.m3u8`)** desteği sunar. **Manifest V3 Chrome Eklentisi** ile videoların üzerinde çıkan kompakt indirme çubuğu üzerinden tek tıkla masaüstü uygulamasını otomatik başlatarak indirmeyi başlatır. Electron `sandbox: true`, sıkı origin korumalı yerel API, shell enjeksiyonuna kapalı alt süreç yönetimi ve tam TLS sertifika doğrulaması ile güçlendirilmiştir.
 
 ---
 
@@ -58,11 +58,11 @@
 
 <br/><br/>
 
-### 🧩 Liquid Glass Chrome Eklentisi & Video Üstü Çubuğu
+### 🧩 Chrome Eklentisi & Video Üstü Çubuğu
 <table width="100%">
   <tr>
     <td width="40%" align="center">
-      <b>Liquid Glass Eklenti Penceresi</b><br/><br/>
+      <b>Eklenti Penceresi</b><br/><br/>
       <img src="docs/assets/screenshot-ext-tr.png" alt="Eklenti Penceresi" style="border-radius: 12px;" />
     </td>
     <td width="60%" align="center">
