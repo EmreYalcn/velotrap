@@ -67,6 +67,22 @@ async function runTests() {
       return;
     }
 
+    if (u === '/master-4k.m3u8') {
+      res.writeHead(200, { 'Content-Type': 'application/vnd.apple.mpegurl' });
+      res.end(
+        [
+          '#EXTM3U',
+          '#EXT-X-STREAM-INF:BANDWIDTH=18000000,RESOLUTION=3840x2160,FRAME-RATE=60',
+          '/stream_2160p.m3u8',
+          '#EXT-X-STREAM-INF:BANDWIDTH=5000000,RESOLUTION=1920x1080,FRAME-RATE=60',
+          '/stream_1080p.m3u8',
+          '#EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=640x360,FRAME-RATE=30',
+          '/stream_360p.m3u8',
+        ].join('\n')
+      );
+      return;
+    }
+
     if (u === '/video-page.html') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(`
@@ -168,11 +184,24 @@ async function runTests() {
   console.log('   ✓ Clip & Download time parsing & formatting verified');
 
   console.log('5) Testing 4K/UHD and Clip Range format option logic...');
-  const test4kAnalysis = await videoEngine.analyzeUrl('https://www.youtube.com/watch?v=aqz-KE-bpKQ').catch(() => null);
-  if (test4kAnalysis && test4kAnalysis.formats) {
-    const has4k = test4kAnalysis.formats.some(f => f.resolution.includes('2160p') || f.resolution.includes('4K'));
-    assert.ok(has4k, 'YouTube 4K video must provide 2160p / 4K resolution option and not be capped at 360p');
-    console.log('   ✓ 4K Ultra HD format detected successfully:', test4kAnalysis.formats[0].resolution);
+  const local4kAnalysis = await videoEngine.analyzeUrl(`${baseUrl}/master-4k.m3u8`);
+  const localHas4k = local4kAnalysis.formats.some(
+    (f) => f.resolution.includes('2160p') || f.resolution.includes('4K')
+  );
+  assert.ok(localHas4k, '4K HLS stream must provide 2160p / 4K resolution option and not be capped at 360p');
+  console.log('   ✓ Local 4K Ultra HD format detected successfully:', local4kAnalysis.formats[0].resolution);
+
+  if (!process.env.CI && videoEngine.getEngineStatus().ytDlpInstalled) {
+    const test4kAnalysis = await videoEngine
+      .analyzeUrl('https://www.youtube.com/watch?v=aqz-KE-bpKQ')
+      .catch(() => null);
+    if (test4kAnalysis && test4kAnalysis.extractor === 'yt-dlp' && test4kAnalysis.formats) {
+      const has4k = test4kAnalysis.formats.some(
+        (f) => f.resolution.includes('2160p') || f.resolution.includes('4K')
+      );
+      assert.ok(has4k, 'YouTube 4K video must provide 2160p / 4K resolution option and not be capped at 360p');
+      console.log('   ✓ Live YouTube 4K Ultra HD format detected successfully:', test4kAnalysis.formats[0].resolution);
+    }
   }
 
   engine.destroy();
