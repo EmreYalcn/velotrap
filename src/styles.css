@@ -4274,3 +4274,148 @@ html,
   -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
   background: rgba(6, 10, 14, 0.56) !important;
 }
+
+/* ============================================================================
+   COLLAPSIBLE SIDEBAR & MINIMAL SINGLE-COLUMN WORKSPACE
+   ============================================================================ */
+
+.liquid-sidebar {
+  transition: width 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+    min-width 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.22s ease,
+    margin 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+    padding 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+}
+
+.liquid-sidebar.collapsed {
+  width: 0 !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-width: 0 !important;
+  opacity: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+.liquid-sidebar-toggle-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.liquid-sidebar-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+}
+
+.theme-liquid-light .liquid-sidebar-toggle-btn {
+  border-color: rgba(15, 23, 42, 0.12);
+  background: rgba(15, 23, 42, 0.05);
+  color: #475569;
+}
+
+.theme-liquid-light .liquid-sidebar-toggle-btn:hover {
+  background: rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+}
+
+.liquid-sidebar-reopen-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(18, 24, 30, 0.5) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top-color: rgba(255, 255, 255, 0.42);
+  color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.liquid-sidebar-reopen-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.theme-liquid-light .liquid-sidebar-reopen-btn {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.6));
+  border-color: rgba(255, 255, 255, 0.85);
+  color: #0f172a;
+  box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.14);
+}
+
+.liquid-ext-sidebar-btn {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.liquid-ext-sidebar-btn:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+.liquid-bento-grid.single-col-clean {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  gap: 14px !important;
+}
+
+.liquid-bento-grid.single-col-clean .liquid-left-column {
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: 1 !important;
+  min-height: 0 !important;
+}
+
+.liquid-universal-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.liquid-strip-card.universal-strip {
+  flex: 1;
+  padding: 8px 10px !important;
+  border-radius: 9999px !important;
+}
+
+.universal-input-bar {
+  margin: 0 !important;
+  padding: 4px 6px 4px 12px !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+.theme-pitch-dark .universal-input-bar,
+.theme-liquid-light .universal-input-bar {
+  background: transparent !important;
+  border: none !important;
+}
