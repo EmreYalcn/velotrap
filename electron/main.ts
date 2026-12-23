@@ -408,7 +408,7 @@ function startCompanionHttpBridge(): void {
 
             let analysis: any = null;
             const isMajorPlatform =
-              /youtube\.com|youtu\.be|x\.com|twitter\.com|tiktok\.com|instagram\.com|reddit\.com|vimeo\.com|twitch\.tv|facebook\.com|dailymotion\.com|vk\.com|ok\.ru|soundcloud\.com/i.test(
+              /youtube\.com|youtu\.be|x\.com|twitter\.com|tiktok\.com|instagram\.com|reddit\.com|vimeo\.com|videopress\.com|video\.wordpress\.com|twitch\.tv|facebook\.com|dailymotion\.com|vk\.com|ok\.ru|soundcloud\.com/i.test(
                 targetUrl
               );
 

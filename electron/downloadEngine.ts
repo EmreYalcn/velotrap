@@ -785,6 +785,7 @@ export class DownloadEngine extends EventEmitter {
           u !== streamTarget &&
           (u.includes('media-audio') ||
             /[\?&]mime_type=audio/i.test(u) ||
+            /\.audio\.(m3u8|mp4|m4a|aac)(\?|$)/i.test(u) ||
             /\.(m4a|mp3|aac)(\?|$)/i.test(u))
       );
 
@@ -842,6 +843,7 @@ export class DownloadEngine extends EventEmitter {
               (u) =>
                 u.includes('media-audio') ||
                 /[\?&]mime_type=audio/i.test(u) ||
+                /\.audio\.(m3u8|mp4|m4a|aac)(\?|$)/i.test(u) ||
                 /\.(m4a|mp3|aac)(\?|$)/i.test(u)
             );
             if (companionAudio) {

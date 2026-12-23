@@ -214,6 +214,21 @@ export class VideoEngine {
       };
     }
 
+    // 2.5 VideoPress / WordPress.com Video API fast-path (guarantees full-audio progressive MP4 + all qualities)
+    const vpMatch = trimmed.match(
+      /(?:videopress\.com|video\.wordpress\.com)\/(?:v|embed)\/([a-zA-Z0-9]{6,16})/i
+    );
+    if (vpMatch && vpMatch[1]) {
+      try {
+        const vpResult = await this.analyzeVideoPressUrl(vpMatch[1], trimmed, customHeaders);
+        if (vpResult && vpResult.formats.length > 0) {
+          return vpResult;
+        }
+      } catch (err) {
+        console.warn('VideoPress API analysis failed, falling back to yt-dlp:', err);
+      }
+    }
+
     // 3. Try yt-dlp if installed
     const ytDlpBin = this.downloadEngine.resolveYtDlpBinary();
     if (ytDlpBin) {
@@ -229,6 +244,98 @@ export class VideoEngine {
 
     // 4. Fallback: Native HTML & Embedded Media Scraper (.m3u8 / .mp4 / og:video / JSON-LD)
     return this.analyzeHtmlPageForVideos(trimmed, customHeaders);
+  }
+
+  private async analyzeVideoPressUrl(
+    guid: string,
+    pageUrl: string,
+    headers: Record<string, string>
+  ): Promise<VideoAnalysisResult> {
+    const apiUrl = `https://public-api.wordpress.com/rest/v1.1/videos/${encodeURIComponent(guid)}`;
+    const raw = await this.fetchText(apiUrl, { Referer: pageUrl, ...headers });
+    const data = JSON.parse(raw);
+
+    const originalUrl: string = typeof data.original === 'string' ? data.original : '';
+    const baseDir = originalUrl
+      ? originalUrl.slice(0, originalUrl.lastIndexOf('/') + 1)
+      : `https://videos.files.wordpress.com/${guid}/`;
+
+    const candidates: Array<{ height: number; label: string; url: string; note: string }> = [];
+    const seenUrls = new Set<string>();
+    const addCandidate = (height: number, label: string, url: string, note: string) => {
+      if (!url || seenUrls.has(url)) return;
+      seenUrls.add(url);
+      candidates.push({ height, label, url, note });
+    };
+
+    const origH = Number(data.height || 0);
+    const origW = Number(data.width || 0);
+    if (originalUrl) {
+      const qLabel =
+        origH > 0
+          ? `${this.getQualityBadgeText(origH)} (${origW || '?'}x${origH})`
+          : 'Orijinal Kalite';
+      addCandidate(origH || 1080, qLabel, originalUrl, 'VideoPress Orijinal MP4 (Ses + Görüntü)');
+    }
+
+    const files = data.files || {};
+    const tierMap: Array<[string, number, string]> = [
+      ['hd', 1080, '1080p Full HD'],
+      ['dvd', 480, '480p SD'],
+      ['std', 360, '360p'],
+    ];
+    for (const [tierKey, defaultH, fallbackLabel] of tierMap) {
+      const tier = files[tierKey];
+      if (!tier) continue;
+      const mp4Rel = tier.mp4 || tier.mp4_compat;
+      if (typeof mp4Rel === 'string' && mp4Rel) {
+        const fullUrl = /^https?:\/\//i.test(mp4Rel) ? mp4Rel : `${baseDir}${mp4Rel}`;
+        const h = tierKey === 'hd' && origH > 0 ? Math.min(origH, 1080) : defaultH;
+        addCandidate(h, fallbackLabel, fullUrl, 'VideoPress MP4 (Ses + Görüntü • 16x Hızlı)');
+      }
+    }
+
+    candidates.sort((a, b) => b.height - a.height);
+    const formats: VideoFormatOption[] = [];
+
+    if (candidates.length > 0) {
+      const top = candidates[0];
+      formats.push({
+        formatId: 'best',
+        ext: 'mp4',
+        resolution: `En Yüksek Kalite (Mevcut: ${top.label})`,
+        note: top.note,
+        isAudioOnly: false,
+        needsMerge: false,
+        streamUrl: top.url,
+        protocol: 'https',
+      });
+
+      for (const c of candidates) {
+        formats.push({
+          formatId: `vp_${c.height}`,
+          ext: 'mp4',
+          resolution: c.label,
+          note: c.note,
+          isAudioOnly: false,
+          needsMerge: false,
+          streamUrl: c.url,
+          protocol: 'https',
+        });
+      }
+    }
+
+    formats.push(...this.getStandardAudioConversionFormats());
+
+    return {
+      url: candidates[0]?.url || pageUrl,
+      title: String(data.title || `VideoPress_${guid}`).trim(),
+      thumbnail: typeof data.poster === 'string' ? data.poster : undefined,
+      durationSeconds: typeof data.duration === 'number' ? Math.round(data.duration / 1000) : undefined,
+      extractor: 'direct-media',
+      formats,
+      headers: { Referer: pageUrl, ...headers },
+    };
   }
 
   private getStandardAudioConversionFormats(approxVideoBytes?: number): VideoFormatOption[] {
@@ -329,6 +436,10 @@ export class VideoEngine {
       }
     }
 
+    const hasSeparateAudio = lines.some(
+      (l) => l.startsWith('#EXT-X-MEDIA:') && /TYPE=AUDIO/i.test(l)
+    );
+
     // Sort highest quality first
     variantList.sort((a, b) => b.height - a.height || (b.kbps || 0) - (a.kbps || 0));
 
@@ -337,9 +448,11 @@ export class VideoEngine {
       const top = variantList[0];
       const topLabel = top.height > 0 ? this.getQualityBadgeText(top.height) : 'Orijinal';
 
-      // 1. Add automatic Best Quality option pointing to the highest actual variant in the stream
+      // 1. Add automatic Best Quality option.
+      // If master playlist separates audio (#EXT-X-MEDIA:TYPE=AUDIO, e.g. VideoPress/Mux/Vimeo),
+      // keep m3u8Url (master) so yt-dlp/FFmpeg merges BOTH video + paired audio track!
       formats.push({
-        formatId: 'hls_best',
+        formatId: hasSeparateAudio ? 'best' : 'hls_best',
         ext: 'mp4',
         resolution: `En Yüksek Kalite (Mevcut: ${topLabel})`,
         fps: top.fps,
@@ -348,8 +461,8 @@ export class VideoEngine {
         note: `Videodaki En Üst Kaliteyi Otomatik İndir (${top.res})`,
         isAudioOnly: false,
         needsMerge: true,
-        streamUrl: top.url,
-        protocol: 'm3u8',
+        streamUrl: hasSeparateAudio ? m3u8Url : top.url,
+        protocol: hasSeparateAudio ? 'yt-dlp' : 'm3u8',
       });
 
       // 2. Add each distinct available resolution from the stream
@@ -361,7 +474,7 @@ export class VideoEngine {
 
         const label = v.height > 0 ? this.getQualityBadgeText(v.height) : 'HLS Akışı';
         formats.push({
-          formatId: `hls_${key}`,
+          formatId: hasSeparateAudio && v.height > 0 ? `height:${v.height}` : `hls_${key}`,
           ext: 'mp4',
           resolution: `${label} (${v.res})`,
           fps: v.fps,
@@ -370,8 +483,8 @@ export class VideoEngine {
           note: v.kbps ? `HLS Akışı (~${v.kbps} kbps) • FFmpeg MP4` : 'HLS Akışı',
           isAudioOnly: false,
           needsMerge: true,
-          streamUrl: v.url,
-          protocol: 'm3u8',
+          streamUrl: hasSeparateAudio ? m3u8Url : v.url,
+          protocol: hasSeparateAudio ? 'yt-dlp' : 'm3u8',
         });
       }
     } else {
