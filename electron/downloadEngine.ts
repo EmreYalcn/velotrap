@@ -1079,16 +1079,21 @@ export class DownloadEngine extends EventEmitter {
         args.push('--download-sections', section);
       }
 
-      // Modern YouTube Anti-Bot & Player Client Fallback Cascade (excludes broken legacy tv client)
-      if (this.settings.youtubeAntiBot !== false) {
-        args.push(
-          '--extractor-args',
-          'youtube:player_client=all,-tv'
-        );
-      }
-
       if (this.settings.youtubeBrowserCookies && this.settings.youtubeBrowserCookies !== 'none') {
         args.push('--cookies-from-browser', this.settings.youtubeBrowserCookies);
+      } else if (
+        /youtube\.com|youtu\.be/i.test(cleanTargetUrl) &&
+        item.headers &&
+        (item.headers['Cookie'] || item.headers['cookie'])
+      ) {
+        const cookieFile = this.writeCookieHeaderToNetscapeFile(
+          item.headers['Cookie'] || item.headers['cookie'],
+          cleanTargetUrl,
+          workDir
+        );
+        if (cookieFile) {
+          args.push('--cookies', cookieFile);
+        }
       }
 
       const pluginDirs = [
@@ -1098,9 +1103,8 @@ export class DownloadEngine extends EventEmitter {
         args.push('--plugin-dirs', p);
       }
 
-      const jsRuntimes = this.resolveJsRuntimesArg();
-      if (jsRuntimes) {
-        args.push('--js-runtimes', jsRuntimes);
+      for (const rt of this.resolveJsRuntimesArgs()) {
+        args.push('--js-runtimes', rt);
       }
 
       if (useCustomHeaders) {
@@ -2163,13 +2167,55 @@ export class DownloadEngine extends EventEmitter {
     return null;
   }
 
-  public resolveJsRuntimesArg(): string | null {
+  public resolveJsRuntimesArgs(): string[] {
     const runtimes: string[] = [];
     const deno = this.resolveDenoBinary();
     if (deno) runtimes.push(`deno:${deno}`);
     const node = this.resolveNodeBinary();
     if (node) runtimes.push(`node:${node}`);
-    return runtimes.length > 0 ? runtimes.join(',') : null;
+    return runtimes;
+  }
+
+  public resolveJsRuntimesArg(): string | null {
+    const runtimes = this.resolveJsRuntimesArgs();
+    return runtimes.length > 0 ? runtimes[0] : null;
+  }
+
+  public writeCookieHeaderToNetscapeFile(
+    cookieHeader: string,
+    targetUrl: string,
+    dir: string
+  ): string | null {
+    try {
+      if (!cookieHeader || !cookieHeader.trim()) return null;
+      const u = new URL(targetUrl);
+      const host = u.hostname.toLowerCase();
+      const baseDomain = host.endsWith('youtube.com') || host.endsWith('youtu.be')
+        ? '.youtube.com'
+        : `.${host.replace(/^www\./, '')}`;
+      const expiry = Math.floor(Date.now() / 1000) + 86400 * 30;
+      const lines = ['# Netscape HTTP Cookie File'];
+
+      for (const pair of cookieHeader.split(';')) {
+        const idx = pair.indexOf('=');
+        if (idx <= 0) continue;
+        const name = pair.slice(0, idx).trim();
+        const value = pair.slice(idx + 1).trim();
+        if (!name || /[\r\n\t]/.test(name) || /[\r\n\t]/.test(value)) continue;
+        lines.push(`${baseDomain}\tTRUE\t/\tTRUE\t${expiry}\t${name}\t${value}`);
+      }
+      if (lines.length <= 1) return null;
+
+      fs.mkdirSync(dir, { recursive: true });
+      const cookiePath = path.join(
+        dir,
+        `cookies_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.txt`
+      );
+      fs.writeFileSync(cookiePath, lines.join('\n') + '\n', { mode: 0o600 });
+      return cookiePath;
+    } catch {
+      return null;
+    }
   }
 
   public resolveYtDlpBinary(): string | null {

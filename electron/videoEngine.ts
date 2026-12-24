@@ -530,22 +530,26 @@ export class VideoEngine {
         args.push('--impersonate', 'chrome');
       }
 
-      // YouTube Anti-Bot Shield (Modern player client cascade: all modern clients, exclude broken legacy tv client)
-      if (this.downloadEngine.getSettings().youtubeAntiBot !== false) {
-        args.push(
-          '--extractor-args',
-          'youtube:player_client=all,-tv'
-        );
-      }
-
       const cookiesBrowser = this.downloadEngine.getSettings().youtubeBrowserCookies;
+      let tempCookieFile: string | null = null;
       if (cookiesBrowser && cookiesBrowser !== 'none') {
         args.push('--cookies-from-browser', cookiesBrowser);
+      } else if (
+        /youtube\.com|youtu\.be/i.test(targetUrl) &&
+        (headers['Cookie'] || headers['cookie'])
+      ) {
+        tempCookieFile = this.downloadEngine.writeCookieHeaderToNetscapeFile(
+          headers['Cookie'] || headers['cookie'],
+          targetUrl,
+          path.join(os.tmpdir(), 'velotrap-cookies')
+        );
+        if (tempCookieFile) {
+          args.push('--cookies', tempCookieFile);
+        }
       }
 
-      const jsRuntimes = this.downloadEngine.resolveJsRuntimesArg();
-      if (jsRuntimes) {
-        args.push('--js-runtimes', jsRuntimes);
+      for (const rt of this.downloadEngine.resolveJsRuntimesArgs()) {
+        args.push('--js-runtimes', rt);
       }
 
       const pluginDirs = [
@@ -561,6 +565,15 @@ export class VideoEngine {
       }
       args.push(targetUrl);
 
+      const cleanupTempCookie = () => {
+        if (tempCookieFile) {
+          try {
+            fs.rmSync(tempCookieFile, { force: true });
+          } catch {}
+          tempCookieFile = null;
+        }
+      };
+
       const proc = spawn(ytDlpBin, args, {
         env: {
           ...process.env,
@@ -573,7 +586,13 @@ export class VideoEngine {
       proc.stdout.on('data', (d: Buffer) => (stdout += d.toString()));
       proc.stderr.on('data', (d: Buffer) => (stderr += d.toString()));
 
+      proc.on('error', (err) => {
+        cleanupTempCookie();
+        reject(err);
+      });
+
       proc.on('close', (code) => {
+        cleanupTempCookie();
         if (code !== 0 || !stdout.trim()) {
           const vimeoPlayerUrl = toVimeoPlayerUrl(targetUrl);
           if (vimeoPlayerUrl) {
