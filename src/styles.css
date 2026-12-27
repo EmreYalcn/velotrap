@@ -4457,3 +4457,476 @@ html,
   background: transparent !important;
   border: none !important;
 }
+
+
+/* ============================================================================
+   TACTILE SPRING GLASS SYSTEM (Inspired by arayuz.mp4)
+   ============================================================================ */
+
+/* Dark Mode: Deep Pitch Obsidian + Crisp Hairline Rim Glass */
+.vt-tactile-ui.theme-pitch-dark .vt-ambient-canvas {
+  background: radial-gradient(circle at 18% 8%, #10141f 0%, #06070a 48%, #000000 100%) !important;
+}
+
+.vt-tactile-ui.theme-pitch-dark .nuvem-orb {
+  opacity: 0.24 !important;
+}
+
+.vt-tactile-ui.theme-pitch-dark .nuvem-orb-1 {
+  background: rgba(10, 132, 255, 0.28) !important;
+}
+
+.vt-tactile-ui.theme-pitch-dark .nuvem-orb-2 {
+  background: rgba(94, 92, 230, 0.22) !important;
+}
+
+.vt-tactile-ui.theme-pitch-dark .nuvem-orb-3 {
+  background: rgba(48, 209, 88, 0.16) !important;
+}
+
+/* Light Mode: Ultra-Clean Off-White #f3f4f8 Canvas + Luminous Frosted Surfaces */
+.vt-tactile-ui.theme-liquid-light .vt-ambient-canvas {
+  background: radial-gradient(circle at 20% 0%, #ffffff 0%, #f3f4f8 55%, #ebedf3 100%) !important;
+}
+
+.vt-tactile-ui.theme-liquid-light .nuvem-orb {
+  opacity: 0.34 !important;
+}
+
+.vt-tactile-ui.theme-liquid-light .nuvem-orb-1 {
+  background: rgba(0, 122, 255, 0.14) !important;
+}
+
+.vt-tactile-ui.theme-liquid-light .nuvem-orb-2 {
+  background: rgba(90, 200, 250, 0.14) !important;
+}
+
+.vt-tactile-ui.theme-liquid-light .nuvem-orb-3 {
+  background: rgba(52, 199, 89, 0.10) !important;
+}
+
+/* Surfaces: Dark Obsidian Glass */
+.vt-tactile-ui.theme-pitch-dark .liquid-sidebar,
+.vt-tactile-ui.theme-pitch-dark .liquid-card,
+.vt-tactile-ui.theme-pitch-dark .liquid-strip-card,
+.vt-tactile-ui.theme-pitch-dark .liquid-bottom-bar,
+.vt-tactile-ui.theme-pitch-dark .modal-card,
+.vt-tactile-ui.theme-pitch-dark .modal-box,
+.vt-tactile-ui.theme-pitch-dark .modal-dialog {
+  background: rgba(24, 24, 28, 0.74) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  border-top-color: rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    0 18px 42px -16px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  border-radius: 22px !important;
+}
+
+/* Surfaces: Light Tactile Frost */
+.vt-tactile-ui.theme-liquid-light .liquid-sidebar,
+.vt-tactile-ui.theme-liquid-light .liquid-card,
+.vt-tactile-ui.theme-liquid-light .liquid-strip-card,
+.vt-tactile-ui.theme-liquid-light .liquid-bottom-bar,
+.vt-tactile-ui.theme-liquid-light .modal-card,
+.vt-tactile-ui.theme-liquid-light .modal-box,
+.vt-tactile-ui.theme-liquid-light .modal-dialog {
+  background: rgba(255, 255, 255, 0.84) !important;
+  backdrop-filter: blur(28px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow:
+    0 10px 28px -8px rgba(15, 23, 42, 0.08),
+    0 2px 6px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+  border-radius: 22px !important;
+}
+
+/* Top Dynamic Island Strip (Draggable macOS Region) */
+.vt-top-island-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px 2px 16px;
+  min-height: 44px;
+  -webkit-app-region: drag;
+  flex-shrink: 0;
+}
+
+.vt-island-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-app-region: no-drag;
+}
+
+.vt-dynamic-island {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #050507;
+  color: #f8fafc;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-app-region: no-drag;
+}
+
+.vt-dynamic-island.is-active {
+  height: 36px;
+  padding: 0 12px 0 8px;
+  border-color: rgba(10, 132, 255, 0.45);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.56),
+    0 0 18px rgba(10, 132, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.theme-liquid-light .vt-dynamic-island {
+  background: #0c0d10;
+  color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.18);
+  box-shadow:
+    0 8px 22px rgba(15, 23, 42, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.vt-island-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.vt-island-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34c759;
+  box-shadow: 0 0 8px rgba(52, 199, 89, 0.8);
+}
+
+.vt-island-idle-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+
+.vt-island-sep {
+  color: rgba(255, 255, 255, 0.32);
+  font-size: 11px;
+}
+
+.vt-island-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.vt-island-lottie {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.vt-island-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.vt-island-eq span {
+  width: 2.5px;
+  border-radius: 2px;
+  background: #0a84ff;
+  animation: vtEqBounce 0.9s ease-in-out infinite;
+}
+
+.vt-island-eq span:nth-child(2) {
+  animation-delay: 0.18s;
+  background: #30d158;
+}
+
+.vt-island-eq span:nth-child(3) {
+  animation-delay: 0.36s;
+  background: #64d2ff;
+}
+
+@keyframes vtEqBounce {
+  0%, 100% { height: 4px; }
+  50% { height: 12px; }
+}
+
+.vt-island-active-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 110px;
+  max-width: 190px;
+}
+
+.vt-island-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffffff;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vt-island-mini-bar {
+  width: 100%;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.vt-island-mini-fill {
+  height: 100%;
+  width: 12%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #0a84ff, #30d158);
+}
+
+.vt-island-speed-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgba(10, 132, 255, 0.22);
+  color: #64d2ff;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+/* Shared-Element Spring Sidebar Navigation */
+.vt-spring-nav {
+  position: relative;
+  overflow: visible !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+
+.vt-spring-nav.active {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.vt-nav-active-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 13px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.theme-pitch-dark .vt-nav-active-bg {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.theme-liquid-light .vt-nav-active-bg {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow:
+    0 4px 12px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 #ffffff;
+}
+
+.vt-nav-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+}
+
+.vt-nav-inner .nav-count {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.65;
+  font-variant-numeric: tabular-nums;
+}
+
+.vt-nav-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.45);
+  margin: 0 3px;
+}
+
+.vt-nav-pulse.live {
+  background: #34c759;
+  box-shadow: 0 0 8px rgba(52, 199, 89, 0.85);
+}
+
+/* Vibrant Tactile Blue Primary Pill (arayuz.mp4 signature) */
+.vt-tactile-ui .vt-primary-pill {
+  background: linear-gradient(180deg, #1b8eff 0%, #007aff 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  box-shadow:
+    0 6px 16px rgba(0, 122, 255, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+}
+
+.vt-tactile-ui .vt-primary-pill:hover {
+  background: linear-gradient(180deg, #339cff 0%, #0a84ff 100%) !important;
+  box-shadow:
+    0 8px 20px rgba(0, 122, 255, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Morphing Search Pill in History Header */
+.vt-header-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  -webkit-app-region: no-drag;
+}
+
+.vt-search-fab {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.theme-liquid-light .vt-search-fab {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(15, 23, 42, 0.1);
+  color: #334155;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+.vt-search-expanded {
+  height: 30px !important;
+  padding: 0 8px 0 10px !important;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vt-search-clear-btn {
+  background: transparent;
+  border: none;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-radius: 9999px;
+}
+
+.vt-search-clear-btn:hover {
+  opacity: 1;
+}
+
+/* Row Inline Progress & Speed */
+.vt-row-speed {
+  color: #0a84ff !important;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+.vt-row-progress-track {
+  margin-top: 6px;
+  width: 100%;
+  max-width: 280px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+}
+
+.vt-row-progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #007aff, #34c759);
+}
+
+/* Tactile Spring Toggle Switch (iOS Emerald / Dark Slate) */
+.vt-spring-toggle {
+  width: 44px !important;
+  height: 24px !important;
+  padding: 2px !important;
+  border-radius: 9999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  display: flex !important;
+  align-items: center !important;
+  cursor: pointer !important;
+  transition: background 0.25s ease !important;
+}
+
+.vt-spring-toggle.is-dark {
+  justify-content: flex-end !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+.vt-spring-toggle.is-light {
+  justify-content: flex-start !important;
+  background: #34c759 !important;
+  border-color: rgba(52, 199, 89, 0.6) !important;
+}
+
+.vt-spring-thumb {
+  position: static !important;
+  transform: none !important;
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 9999px !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* Floating Pill Dock Bottom Bar */
+.vt-floating-dock {
+  border-radius: 9999px !important;
+  margin: 0 14px 12px 14px !important;
+  padding: 7px 12px !important;
+}
+
+/* Keep macOS traffic-light clearance when sidebar is collapsed */
+.liquid-window.sidebar-collapsed .vt-top-island-row {
+  padding-top: 10px;
+}
+
+.liquid-window.sidebar-collapsed .liquid-universal-bar-row {
+  margin-top: 6px !important;
+}
