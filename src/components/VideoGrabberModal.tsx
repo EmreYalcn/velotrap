@@ -223,13 +223,17 @@ export const VideoGrabberModal: React.FC<Props> = ({
     if (!analysis || !selectedFormat) return;
 
     const ext = selectedFormat.ext || (selectedFormat.isAudioOnly ? 'mp3' : 'mp4');
-    const safeTitle = (customTitle || analysis.title || 'video').replace(/[<>:"/\\|?*]/g, '_');
+    const safeTitle = (customTitle || analysis.title || 'video').replace(/[<>:"/\\|?*]/g, '_').trim();
+    const resStr = String(selectedFormat.resolution || '');
+    const pMatch = resStr.match(/(\d{3,4}p)/i);
     const resSuffix = selectedFormat.isAudioOnly
       ? ext.toUpperCase()
-      : selectedFormat.formatId === 'best' || selectedFormat.formatId === 'hls_best'
-      ? 'EnYuksekKalite'
-      : selectedFormat.resolution.split(' ')[0].replace(/[^a-zA-Z0-9]/g, '');
-    const fileName = `${safeTitle}_${resSuffix}.${ext}`;
+      : /\b(4K|2160p)\b/i.test(resStr)
+      ? '4K'
+      : pMatch
+      ? pMatch[1].toLowerCase()
+      : 'HD';
+    const fileName = `${safeTitle}-${resSuffix}.${ext}`;
 
     let sourceType: 'direct' | 'yt-dlp' | 'hls' = 'direct';
     let targetDownloadUrl = analysis.url;

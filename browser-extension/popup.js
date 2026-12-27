@@ -481,12 +481,16 @@ function renderLoadedFormats() {
         .replace(/[<>:"/\\|?*]/g, '_')
         .trim()
         .slice(0, 75);
+      const resStr = String(fmt.resolution || '');
+      const pMatch = resStr.match(/(\d{3,4}p)/i);
       const shortRes = isAudio
         ? ext.toUpperCase()
-        : isBest
-        ? t('bestQualityTag')
-        : (fmt.resolution || '').split(' ')[0].replace(/[^a-zA-Z0-9]/g, '');
-      const fileName = `${cleanTitle}${shortRes ? '_' + shortRes : ''}.${ext}`;
+        : /\b(4K|2160p)\b/i.test(resStr)
+        ? '4K'
+        : pMatch
+        ? pMatch[1].toLowerCase()
+        : 'HD';
+      const fileName = `${cleanTitle}-${shortRes}.${ext}`;
 
       const targetUrl = fmt.streamUrl || loadedAnalysis.url || currentTab?.url;
       let sourceType = 'yt-dlp';

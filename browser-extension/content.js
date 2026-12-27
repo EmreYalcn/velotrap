@@ -2095,12 +2095,16 @@
       .replace(/[<>:"/\\|?*\x00-\x1F]/g, '_')
       .trim()
       .slice(0, 80);
+    const resStr = String(fmt.resolution || '');
+    const pMatch = resStr.match(/(\d{3,4}p)/i);
     const shortRes = fmt.isAudioOnly
       ? ext.toUpperCase()
-      : fmt.formatId === 'best' || fmt.formatId === 'hls_best'
-      ? t('bestQualityTag')
-      : (fmt.resolution || '').split(' ')[0].replace(/[^a-zA-Z0-9]/g, '');
-    const fileName = `${cleanTitle}${shortRes ? '_' + shortRes : ''}.${ext}`;
+      : /\b(4K|2160p)\b/i.test(resStr)
+      ? '4K'
+      : pMatch
+      ? pMatch[1].toLowerCase()
+      : 'HD';
+    const fileName = `${cleanTitle}-${shortRes}.${ext}`;
 
     let sourceType = 'yt-dlp';
     let targetDownloadUrl = analysis.url || ctx.url;
