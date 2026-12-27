@@ -58,16 +58,16 @@ const DEFAULT_SETTINGS: EngineSettings = {
 
 const SPRING_SNAPPY = {
   type: 'spring' as const,
-  stiffness: 460,
-  damping: 34,
-  mass: 0.72,
+  stiffness: 720,
+  damping: 40,
+  mass: 0.48,
 };
 
 const SPRING_GENTLE = {
   type: 'spring' as const,
-  stiffness: 340,
-  damping: 30,
-  mass: 0.85,
+  stiffness: 480,
+  damping: 34,
+  mass: 0.65,
 };
 
 export function App() {
