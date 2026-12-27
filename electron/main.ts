@@ -393,9 +393,21 @@ function startCompanionHttpBridge(): void {
               sizeBytes?: number;
               mimeType?: string;
               headers?: Record<string, string>;
-            }> = (Array.isArray(payload.sniffedStreams) ? payload.sniffedStreams : []).filter(
-              (s: any) => s && s.url && !EXCLUDE_STREAM_REGEX.test(s.url)
-            );
+            }> = (Array.isArray(payload.sniffedStreams) ? payload.sniffedStreams : [])
+              .filter((s: any) => s && s.url && !EXCLUDE_STREAM_REGEX.test(s.url))
+              .map((s: any) => {
+                try {
+                  const u = new URL(s.url);
+                  const h = u.hostname.toLowerCase();
+                  if (h.includes('fbcdn.net') || h.includes('cdninstagram.com') || h.includes('fbsbx.com')) {
+                    u.searchParams.delete('bytestart');
+                    u.searchParams.delete('byteend');
+                    u.searchParams.delete('range');
+                    return { ...s, url: u.toString(), sizeBytes: 0 };
+                  }
+                } catch {}
+                return s;
+              });
             const reqHeaders: Record<string, string> = payload.headers || {};
 
             const cacheKey = `${targetUrl}|${videoSrc}|${sniffedStreams.map((s) => s.url).join(',')}`;

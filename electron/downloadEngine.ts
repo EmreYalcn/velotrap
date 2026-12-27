@@ -461,30 +461,47 @@ export class DownloadEngine extends EventEmitter {
     fs.mkdirSync(saveDir, { recursive: true });
 
     let finalUrl = options.url;
+    try {
+      const parsedMeta = new URL(finalUrl);
+      const h = parsedMeta.hostname.toLowerCase();
+      if (h.includes('fbcdn.net') || h.includes('cdninstagram.com') || h.includes('fbsbx.com')) {
+        parsedMeta.searchParams.delete('bytestart');
+        parsedMeta.searchParams.delete('byteend');
+        parsedMeta.searchParams.delete('range');
+        finalUrl = parsedMeta.toString();
+      }
+    } catch {}
     let fileName = options.fileName ? sanitizeFileName(options.fileName) : '';
     let totalBytes = options.totalBytes || 0;
     let resumable = true;
     let sourceType = options.sourceType || 'direct';
     const fmtId = options.videoFormatId || '';
     const isAudioRequest = fmtId === 'bestaudio-mp3' || fmtId.startsWith('audio:');
+    const isMetaCdnOrThreads =
+      /fbcdn\.net|cdninstagram\.com|fbsbx\.com|threads\.com|threads\.net/i.test(
+        `${finalUrl} ${options.pageUrl || ''}`
+      );
 
     // If URL is a webpage (not a direct binary file) or has a video/audio format selector, route through universal media engine
     const parsedPath = (() => {
       try {
-        return new URL(options.url).pathname.toLowerCase();
+        return new URL(finalUrl).pathname.toLowerCase();
       } catch {
         return '';
       }
     })();
 
-    if (parsedPath.endsWith('.m3u8') || options.url.toLowerCase().includes('.m3u8')) {
+    if (parsedPath.endsWith('.m3u8') || finalUrl.toLowerCase().includes('.m3u8')) {
       sourceType = 'hls';
     } else if (
+      isMetaCdnOrThreads ||
       isAudioRequest ||
       Boolean(options.clipRange?.startTime) ||
       fmtId === 'best' ||
       fmtId.startsWith('height:')
     ) {
+      // Meta CDN (Threads/Instagram/Facebook) uses VP9/AV1 DASH streams & separate audio tracks;
+      // routing through downloadStreamItem guarantees highest bitrate + audio merge + QuickTime H.264 compatibility!
       sourceType = 'yt-dlp';
     } else if (
       sourceType === 'direct' &&
