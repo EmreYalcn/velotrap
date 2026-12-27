@@ -653,17 +653,63 @@ export class DownloadEngine extends EventEmitter {
       }
     }
 
+    // Helper: strip byte-range slice params from Meta CDN (Threads/Instagram/Facebook) & inspect efg metadata
+    const normalizeMetaCdnUrl = (rawUrl: string): string => {
+      try {
+        const parsed = new URL(rawUrl);
+        const h = parsed.hostname.toLowerCase();
+        if (h.includes('fbcdn.net') || h.includes('cdninstagram.com') || h.includes('fbsbx.com')) {
+          parsed.searchParams.delete('bytestart');
+          parsed.searchParams.delete('byteend');
+          parsed.searchParams.delete('range');
+          return parsed.toString();
+        }
+      } catch {}
+      return rawUrl;
+    };
+
+    const parseMetaEfg = (rawUrl: string): { isAudio: boolean; bitrate: number } | null => {
+      try {
+        const parsed = new URL(rawUrl);
+        const efg = parsed.searchParams.get('efg');
+        if (!efg) return null;
+        const json = JSON.parse(Buffer.from(efg, 'base64').toString('utf8'));
+        const tag = String(json.vencode_tag || '').toLowerCase();
+        const isAudio = tag.includes('audio') || tag.includes('heaac') || tag.includes('aac');
+        return { isAudio, bitrate: Number(json.bitrate || 0) };
+      } catch {
+        return null;
+      }
+    };
+
     // Build candidate URLs to try in order:
     // 1. Primary URL (if not dummy asset)
-    // 2. Any fallback stream URLs (.m3u8 / .mp4 / TikTok CDN) captured by the Chrome Extension
+    // 2. Any fallback stream URLs (.m3u8 / .mp4 / TikTok CDN / Meta CDN) captured by the Chrome Extension
     const rawCandidates = [resolvedItemUrl, ...(item.fallbackStreamUrls || [])];
     const candidateUrls: string[] = [];
+    const metaVideoCandidates: Array<{ url: string; bitrate: number }> = [];
+    const metaAudioCandidates: string[] = [];
     const hasBrowserCookies =
       Boolean(this.settings.youtubeBrowserCookies) && this.settings.youtubeBrowserCookies !== 'none';
-    for (const u of rawCandidates) {
-      if (!u || candidateUrls.includes(u)) continue;
+
+    for (const rawU of rawCandidates) {
+      if (!rawU) continue;
+      const u = normalizeMetaCdnUrl(rawU);
+      if (candidateUrls.includes(u)) continue;
       if (EXCLUDE_STREAM_REGEX.test(u)) continue;
       if (u.includes('googlevideo.com/videoplayback') || /\.(ts|m4s)(\?|$)/i.test(u)) continue;
+
+      const meta = parseMetaEfg(u);
+      if (meta) {
+        if (meta.isAudio) {
+          if (!metaAudioCandidates.includes(u)) metaAudioCandidates.push(u);
+          continue;
+        }
+        if (!metaVideoCandidates.some((m) => m.url === u)) {
+          metaVideoCandidates.push({ url: u, bitrate: meta.bitrate });
+        }
+        continue;
+      }
 
       const vimeoPlayerUrl = toVimeoPlayerUrl(u);
       // Vimeo web client now requires login cookies; try player.vimeo.com first unless cookies are configured
@@ -674,6 +720,16 @@ export class DownloadEngine extends EventEmitter {
       if (vimeoPlayerUrl && hasBrowserCookies && !candidateUrls.includes(vimeoPlayerUrl)) {
         candidateUrls.push(vimeoPlayerUrl);
       }
+    }
+
+    // Add Meta video candidates sorted by highest bitrate first (e.g. q90 HD before q40 SD), followed by audio tracks
+    metaVideoCandidates
+      .sort((a, b) => b.bitrate - a.bitrate)
+      .forEach((m) => {
+        if (!candidateUrls.includes(m.url)) candidateUrls.push(m.url);
+      });
+    for (const audioUrl of metaAudioCandidates) {
+      if (!candidateUrls.includes(audioUrl)) candidateUrls.push(audioUrl);
     }
 
     let downloadedTempFile: string | null = null;
@@ -694,9 +750,14 @@ export class DownloadEngine extends EventEmitter {
             isAudioRequest,
             false
           );
-          if (downloadedTempFile && fs.existsSync(downloadedTempFile)) {
+          if (
+            downloadedTempFile &&
+            fs.existsSync(downloadedTempFile) &&
+            fs.statSync(downloadedTempFile).size > 4096
+          ) {
             break;
           }
+          downloadedTempFile = null;
         } catch (err: any) {
           lastError = err?.message || 'yt-dlp hatası';
 
@@ -780,14 +841,16 @@ export class DownloadEngine extends EventEmitter {
           u.includes('.ibytedtos.com/')
       );
 
-      const companionAudio = candidateUrls.find(
-        (u) =>
-          u !== streamTarget &&
-          (u.includes('media-audio') ||
-            /[\?&]mime_type=audio/i.test(u) ||
-            /\.audio\.(m3u8|mp4|m4a|aac)(\?|$)/i.test(u) ||
-            /\.(m4a|mp3|aac)(\?|$)/i.test(u))
-      );
+      const companionAudio =
+        metaAudioCandidates[0] ||
+        candidateUrls.find(
+          (u) =>
+            u !== streamTarget &&
+            (u.includes('media-audio') ||
+              /[\?&]mime_type=audio/i.test(u) ||
+              /\.audio\.(m3u8|mp4|m4a|aac)(\?|$)/i.test(u) ||
+              /\.(m4a|mp3|aac)(\?|$)/i.test(u))
+        );
 
       if (streamTarget) {
         try {
@@ -839,13 +902,15 @@ export class DownloadEngine extends EventEmitter {
           ).trim();
 
           if (!hasAudio) {
-            const companionAudio = candidateUrls.find(
-              (u) =>
-                u.includes('media-audio') ||
-                /[\?&]mime_type=audio/i.test(u) ||
-                /\.audio\.(m3u8|mp4|m4a|aac)(\?|$)/i.test(u) ||
-                /\.(m4a|mp3|aac)(\?|$)/i.test(u)
-            );
+            const companionAudio =
+              metaAudioCandidates[0] ||
+              candidateUrls.find(
+                (u) =>
+                  u.includes('media-audio') ||
+                  /[\?&]mime_type=audio/i.test(u) ||
+                  /\.audio\.(m3u8|mp4|m4a|aac)(\?|$)/i.test(u) ||
+                  /\.(m4a|mp3|aac)(\?|$)/i.test(u)
+              );
             if (companionAudio) {
               const ffmpegBin = this.resolveFfmpegBinary();
               if (ffmpegBin && fs.existsSync(ffmpegBin)) {

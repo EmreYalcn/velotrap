@@ -113,20 +113,41 @@ function updateBadge(tabId) {
   }
 }
 
+function normalizeSniffedStreamUrl(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    const host = u.hostname.toLowerCase();
+    // Meta CDN (Threads, Instagram, Facebook) serves DASH init/chunk slices via bytestart/byteend;
+    // stripping those parameters yields the complete, full-length playable MP4 file.
+    if (
+      host.includes('fbcdn.net') ||
+      host.includes('cdninstagram.com') ||
+      host.includes('fbsbx.com')
+    ) {
+      u.searchParams.delete('bytestart');
+      u.searchParams.delete('byteend');
+      u.searchParams.delete('range');
+      return u.toString();
+    }
+  } catch {}
+  return rawUrl;
+}
+
 function registerTabStream(tabId, url, ext, mimeType, sizeBytes, headers = {}) {
   if (tabId < 0 || !url) return;
   if (url.startsWith(IDM_API_BASE)) return;
   if (url.includes('googlevideo.com/videoplayback')) return;
 
-  const cleanKey = url.replace(/[&?]range=[^&]+/gi, '');
+  const normalizedUrl = normalizeSniffedStreamUrl(url);
+  const cleanKey = normalizedUrl.replace(/[&?](?:range|bytestart|byteend)=[^&]+/gi, '');
   const map = getTabStreamMap(tabId);
   if (map.has(cleanKey)) return;
 
   const streamInfo = {
-    url,
-    ext: ext || (url.toLowerCase().includes('.m3u8') ? 'm3u8' : 'mp4'),
+    url: normalizedUrl,
+    ext: ext || (normalizedUrl.toLowerCase().includes('.m3u8') ? 'm3u8' : 'mp4'),
     mimeType: mimeType || 'video/mp4',
-    sizeBytes: sizeBytes || 0,
+    sizeBytes: normalizedUrl !== url ? 0 : (sizeBytes || 0),
     timestamp: Date.now(),
     headers,
   };
